@@ -1,0 +1,23 @@
+{
+  "order": 0,
+  "sprite_pack": {
+    "name": "达妮娅 · 星炬学院表情 20",
+    "description": "达妮娅（鸣潮）的 20 个表情：待机、打招呼、困倦、疑惑、含泪、慌张等"
+  },
+  "card_prefs": {
+    "plugin.lang": {
+      "lang": "zh"
+    }
+  },
+  "scene_packs": {
+    "bg": [
+      "campus",
+      "modern-daily"
+    ],
+    "bgm": [
+      "music-a",
+      "music-b",
+      "music-c"
+    ]
+  }
+}
