@@ -145,7 +145,7 @@ const card = {
     scenario,
     first_mes: firstMes,
     mes_example: mesExample,
-    creator_notes: '达妮娅（鸣潮）二开角色包，由 dsh-dania-voice 插件配套生成。人设取自本地《达妮娅-角色提示词.md》，立绘取自本地 deskpet/dania 的 20 个表情。',
+    creator_notes: '达妮娅（鸣潮）二开角色包，由 dsh-dania 主题插件的「达妮娅 Galgame」入口配套生成。人设取自本地《达妮娅-角色提示词.md》，立绘取自本地 deskpet/dania 的 20 个表情。',
     system_prompt: systemPrompt,
     post_history_instructions: '',
     alternate_greetings: alternateGreetings,
