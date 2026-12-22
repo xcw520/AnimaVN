@@ -25,6 +25,7 @@ const TYPE_NAME: Record<string, string> = {
   openai_compatible: 'OpenAI 兼容',
   anthropic: 'Anthropic',
   gemini: 'Gemini',
+  dsh: 'DSH',
   mock: 'Mock',
 };
 

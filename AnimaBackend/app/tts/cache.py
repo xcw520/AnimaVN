@@ -45,7 +45,13 @@ def cache_has(db: Session, key: str) -> bool:
     return db.scalar(select(TtsCache.key).where(TtsCache.key == key)) is not None
 
 
+class UnverifiedAudio(bytes):
+    """Play once without replacing a previously cached performance."""
+
+
 def cache_put(db: Session, key: str, data: bytes, mime: str) -> None:
+    if isinstance(data, UnverifiedAudio):
+        return
     now = _now()
     row = db.get(TtsCache, key)
     if row is None:

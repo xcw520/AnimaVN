@@ -77,7 +77,7 @@ class GptSovitsEngine(SharedServer):
             "text_lang": voice.text_lang,
             "ref_audio_path": voice.ref_path,
             "prompt_text": voice.prompt_text,
-            "prompt_lang": detect_lang(voice.prompt_text),
+            "prompt_lang": "en" if voice.text_lang in ("en", "all_en") and not re.search(r"[一-鿿぀-ヿ]", voice.prompt_text) else detect_lang(voice.prompt_text),
             "media_type": "wav",
             "text_split_method": p.get("text_split_method", "cut5"),
             # 声音上没设就跟语音服务
@@ -101,8 +101,14 @@ class GptSovitsEngine(SharedServer):
         }
 
     async def synthesize(self, text: str, voice: VoiceSpec) -> tuple[bytes, str]:
-        async with self.lock:
-            return await self._run(text, voice, WARM_TIMEOUT if self.warm else COLD_TIMEOUT)
+        from app.tts.zh_guard import verify
+
+        async def render(line, spec):
+            async with self.lock:
+                return await self._run(line, spec, WARM_TIMEOUT if self.warm else COLD_TIMEOUT)
+
+        original = await render(text, voice)
+        return await verify(text, voice, original, render)
 
     async def warmup(self, voice: VoiceSpec, force: bool) -> None:
         async with self.lock:

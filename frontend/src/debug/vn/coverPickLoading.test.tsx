@@ -61,6 +61,33 @@ describe('VNPick:选角色(10-23 新版)', () => {
     expect(withMore).toContain('更多');
     expect(withMore).toContain('导出');
   });
+  it('给了 onRestart 且该角色玩过时才显示「重新开始」', () => {
+    const withRestartPlayed = renderToStaticMarkup(
+      <VNPick
+        cards={cards}
+        currentCardId="c1"
+        lastPlayed={null}
+        onBack={() => {}}
+        onContinue={() => {}}
+        onRestart={() => {}}
+        onWantAvatar={() => {}}
+      />,
+    );
+    expect(withRestartPlayed).toContain('重新开始');
+    const withRestartFresh = renderToStaticMarkup(
+      <VNPick
+        cards={cards}
+        currentCardId={null}
+        freshId="c2"
+        lastPlayed={null}
+        onBack={() => {}}
+        onContinue={() => {}}
+        onRestart={() => {}}
+        onWantAvatar={() => {}}
+      />,
+    );
+    expect(withRestartFresh).not.toContain('重新开始');
+  });
 });
 
 describe('VNLoading:加载页(U32)', () => {

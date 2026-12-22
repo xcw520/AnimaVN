@@ -38,7 +38,7 @@ const API_NAMES: Record<TtsConnection['api_type'], string> = {
   gpt_sovits: 'GPT-SoVITS',
   indextts: 'IndexTTS',
   fish: 'Fish Audio',
-  minimax: 'MiniMax',
+  breeze: 'Breeze Blue', minimax: 'MiniMax',
   openai: '中转站',
 };
 

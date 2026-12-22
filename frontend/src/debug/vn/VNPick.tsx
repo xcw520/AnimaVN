@@ -38,6 +38,8 @@ interface Props {
   onBack: () => void;
   /** 接着这位上次的对话(没玩过 = 开始) */
   onContinue: (id: string) => void;
+  /** 从头开启这位的新对话(有旧对话时显示「重新开始」按钮) */
+  onRestart?: (id: string) => void | Promise<unknown>;
   onImport?: () => void;
   onWantAvatar: (cardId: string) => void;
   /** 名字右边小号的「导出」:导出她的角色包(.animavn);不给就不画这个按钮 */
@@ -81,6 +83,7 @@ export function VNPick({
   lastPlayed,
   onBack,
   onContinue,
+  onRestart,
   onImport,
   onWantAvatar,
   onExport,
@@ -237,7 +240,16 @@ export function VNPick({
     ...glass,
   } as CSSProperties;
 
-  const go = () => shown && onContinue(shown.id);
+  const [starting, setStarting] = useState(false);
+  const go = () => shown && !starting && onContinue(shown.id);
+  const restart = () => {
+    if (!shown || !onRestart || starting) return;
+    const done = onRestart(shown.id);
+    if (done && typeof (done as Promise<unknown>).finally === 'function') {
+      setStarting(true);
+      void (done as Promise<unknown>).finally(() => setStarting(false));
+    }
+  };
   const toggleSheet = () => setSheet(sheet ? null : 'info');
 
   // ---- 几块两种布局共用的零件 ----
@@ -373,11 +385,16 @@ export function VNPick({
     </button>
   );
   const playBtn = (
-    <button type="button" className="av-btn primary pk-go" onClick={go}>
+    <button type="button" className="av-btn primary pk-go" onClick={go} disabled={starting}>
       <svg className="av-star" viewBox="-10 -10 20 20" aria-hidden="true">
         <path d="M0-10C1.1-2.6 2.6-1.1 10 0 2.6 1.1 1.1 2.6 0 10-1.1 2.6-2.6 1.1-10 0-2.6-1.1-1.1-2.6 0-10Z" fill="currentColor" />
       </svg>
       {played ? '继续' : '开始'}
+    </button>
+  );
+  const restartBtn = shown && played && onRestart && (
+    <button type="button" className="av-btn pk-restart" onClick={restart} disabled={starting} title="开启这位的新对话（保留旧存档）">
+      重新开始
     </button>
   );
   const infoBtn = (
@@ -444,6 +461,7 @@ export function VNPick({
             <div className="pk-last">{last}</div>
             <div className="pk-btns">
               {playBtn}
+              {restartBtn}
               {infoBtn}
             </div>
           </div>
@@ -552,6 +570,7 @@ export function VNPick({
             </div>
             <div className="pk-btns">
               {playBtn}
+              {restartBtn}
               {infoBtn}
             </div>
           </div>

@@ -580,7 +580,7 @@ class CardPrefOut(BaseModel):
 
 # ── 语音插件 ──────────────────────────────────────────────
 
-TtsApiType = Literal["gpt_sovits", "indextts", "fish", "minimax", "openai"]
+TtsApiType = Literal["gpt_sovits", "indextts", "fish", "minimax", "breeze", "openai"]
 
 
 class TtsConnectionIn(BaseModel):

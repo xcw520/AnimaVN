@@ -82,6 +82,8 @@ def create_connection(req: ConnectionCreate, db: Session = Depends(get_db)):
 def update_connection(connection_id: str, req: ConnectionUpdate, db: Session = Depends(get_db)):
     conn = _load(connection_id, db)
     updates = without_required_nulls(ApiConnection, req.model_dump(exclude_unset=True))
+    if conn.api_type == "dsh" and updates.keys() - {"stream"}:
+        raise HTTPException(400, "DSH 连接由当前会话管理，请新建自定义连接")
     if "api_key" in updates:
         updates["api_key"] = updates["api_key"] or None
     for field, value in updates.items():
@@ -94,6 +96,8 @@ def update_connection(connection_id: str, req: ConnectionUpdate, db: Session = D
 @router.delete("/{connection_id}", status_code=204)
 def delete_connection(connection_id: str, db: Session = Depends(get_db)):
     conn = _load(connection_id, db)
+    if conn.api_type == "dsh":
+        raise HTTPException(400, "不能删除内置 DSH 连接")
     was_active = conn.is_active
     db.delete(conn)
     db.flush()
@@ -137,6 +141,8 @@ async def ping_connection(connection_id: str, db: Session = Depends(get_db)):
         models = await provider.list_models()
     except LLMError as e:
         raise HTTPException(502, _raw_detail(e)) from e
+    if conn.api_type == "dsh":
+        return ConnectionTestResult(ok=True, message=f"当前 DSH 模型 · {models[0]}")
     return ConnectionTestResult(ok=True, message=f"连接成功，探测到 {len(models)} 个可用模型")
 
 

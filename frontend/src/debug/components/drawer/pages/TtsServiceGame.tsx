@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BreezeCatalog } from './BreezeCatalog';
 import { debugApi, type DebugConnection, type TtsApiType, type TtsVoiceOption } from '../../../lib/api';
 import { groupVoices } from '../../../plugins/voice';
 import type { VoicePluginState } from '../../../plugins/useVoicePlugin';
@@ -147,7 +148,7 @@ export function TtsServiceGame({
 
   const isRelay = form.api_type === 'openai';
   const isMini = form.api_type === 'minimax';
-  // 一行一个音色的两种:中转站、MiniMax
+  const isBreeze = form.api_type === 'breeze';
   const hasRows = hasVoiceRows(form.api_type);
   const dirty =
     (isDirty(form, selected) && !(isNew && connections.length === 0 && JSON.stringify(form) === JSON.stringify(newForm()))) ||
@@ -269,7 +270,7 @@ export function TtsServiceGame({
       }
       for (const r of diff.create) {
         const name = r.name.trim();
-        await debugApi.createVoice({ name: rowVoiceName(r, voiceOptions), connection_id: id, text_lang: r.lang, params: { voice: name } });
+        await debugApi.createVoice({ name: (isBreeze && r.label) || rowVoiceName(r, voiceOptions), connection_id: id, text_lang: r.lang, params: { voice: name } });
       }
     });
     if (ok && madeId) {
@@ -525,6 +526,7 @@ export function TtsServiceGame({
           <Field label={isRelay ? 'Base URL' : '地址'} span>
             <input
               className="text-input mono"
+              readOnly={isBreeze}
               value={form.base_url}
               onChange={(e) => patch({ base_url: e.target.value })}
               placeholder={
@@ -587,7 +589,7 @@ export function TtsServiceGame({
               </span>
             </Field>
           )}
-          {(isFish || isRelay || isMini) && (
+          {(isFish || isRelay || isMini || isBreeze) && (
             <Field
               label="API Key"
               span
@@ -681,20 +683,29 @@ export function TtsServiceGame({
                   音色 · {rows.filter((r) => r.id || r.name.trim()).length} 个
                   <Help tip="这条连接上的声音,一行一个:音色名和念中文还是日语。声音名就是音色名,局内点哪个用哪个。" />
                 </div>
+                {isBreeze && (
+                  <>
+                    <p className="vn-cn-dim">保存 API Key 后可搜索个人或官方音色。添加后请再点保存，然后在游戏里选用。合成台词会发送文本至 Breeze Blue 并消耗额度。</p>
+                    {!isNew && selected?.has_api_key && !form.api_key.trim() && (
+                      <BreezeCatalog key={selected.id} id={selected.id} rows={rows}
+                        onAdd={(row) => setRows((rs) => [...rs.filter((r) => r.id || r.name.trim()), row])} />
+                    )}
+                  </>
+                )}
                 <div className="vn-ts-vrows">
                   {rows.map((r, i) => (
                     <div className="vn-ts-vrow" key={r.id ?? `new${i}`}>
                       <input
                         className="text-input"
                         value={r.name}
-                        onChange={(e) => setRow(i, { name: e.target.value })}
+                        onChange={(e) => setRow(i, { name: e.target.value, label: undefined })}
                         onFocus={() => setFocusRow(i)}
-                        placeholder={isMini ? '音色 ID,比如 female-shaonv' : '音色名'}
+                        placeholder={isBreeze ? '音色 ID' : isMini ? '音色 ID,比如 female-shaonv' : '音色名'}
                         aria-label="音色名"
                         list={isMini && voiceOptions ? 'vn-ts-mm-voices' : undefined}
                         spellCheck={false}
                       />
-                      {isMini && (voiceOptions?.find((o) => o.id === r.name.trim())?.name ?? r.label) && (
+                      {(isMini || isBreeze) && (voiceOptions?.find((o) => o.id === r.name.trim())?.name ?? r.label) && (
                         <span className="vn-ts-vname">{voiceOptions?.find((o) => o.id === r.name.trim())?.name ?? r.label}</span>
                       )}
                       <span className="vn-ts-seg" role="group" aria-label="念哪种文字">

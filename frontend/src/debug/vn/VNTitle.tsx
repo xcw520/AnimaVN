@@ -21,7 +21,7 @@ import type { FaceBox } from '../plugins/spriteLayout';
 import { TITLE_DEFAULT_ACCENT } from './fallbacks';
 import { accentOf, spriteForMood, titleSpriteStyle, type TitleMood, type TitlePose } from './titleArt';
 import type { TitleStyle } from './vnSettings';
-import { useSettledView } from './assetGate';
+import { imageRatio, useSettledView } from './assetGate';
 import { usePaperTheme } from './usePaperTheme';
 import { popThemeClass } from './ui/logic';
 import { useSceneGlass } from './ui/useSceneGlass';
@@ -140,12 +140,21 @@ function SpriteStack({ layer: next, onPoke }: { layer: Layer | null; onPoke: () 
   const layer = shown.key ? shown : null;
   const [layers, setLayers] = useState<{ cur: Layer | null; prev: Layer | null }>({ cur: layer, prev: null });
   useEffect(() => {
-    if (layer?.key !== layers.cur?.key) setLayers({ cur: layer, prev: layers.cur });
-    else if (layer !== layers.cur) setLayers((l) => ({ ...l, cur: layer }));
-  }, [layer, layers.cur]);
+    // 一次只完成一组交叉淡化。快速滑过时直接追到最新目标，不把半透明的中间帧突然提亮。
+    if (layers.prev || shown.key !== (next?.key ?? '')) return;
+    if (layer?.key === layers.cur?.key) {
+      if (layer !== layers.cur) setLayers({ cur: layer, prev: null });
+      return;
+    }
+    // 等待页允许坏图放行，但封面不能用一张坏图换掉正在显示的立绘。
+    if (layer && imageRatio(layer.src) === null) return;
+    setLayers({ cur: layer, prev: reduceMotion ? null : layers.cur });
+  }, [layer, layers, next, shown.key]);
+  const finish = () => setLayers((l) => (l.prev ? { cur: l.cur, prev: null } : l));
   useEffect(() => {
     if (!layers.prev) return;
-    const t = window.setTimeout(() => setLayers((l) => ({ ...l, prev: null })), 340);
+    // 页面隐藏或动画被禁用时可能收不到 animationend。
+    const t = window.setTimeout(finish, 300);
     return () => window.clearTimeout(t);
   }, [layers.prev]);
   const img = (l: Layer, cls: string) => (
@@ -153,6 +162,7 @@ function SpriteStack({ layer: next, onPoke }: { layer: Layer | null; onPoke: () 
       key={l.key}
       className={`vn-tt-spr ${cls}`}
       src={l.src}
+      onAnimationEnd={cls === 'leaving' ? finish : undefined}
       style={l.style}
       alt=""
       draggable={false}
@@ -196,7 +206,7 @@ export function VNTitle({
   const box = useElementSize(boxRef);
   const portrait = root.w > 0 && root.w < root.h;
 
-  const [mood, setMood] = useState<TitleMood>('idle');
+  const [mood, setMood] = useState<TitleMood | 'resume'>('idle');
   const hopRef = useRef<HTMLDivElement>(null);
   const moodTimer = useRef(0);
   const [leaving, setLeaving] = useState(false);
@@ -213,13 +223,10 @@ export function VNTitle({
   // 主题:白 / 黑 / 玻璃。玻璃的颜色按封面这张场景算(换场景时先留着上一张的,不闪)
   const theme = usePaperTheme();
   const glass = useSceneGlass(theme === 'glass', home.src);
-  // 指到「继续」那一项(不是「角色」—— 两个按钮共用 mood:'continue' 换表情,只有真正的「继续」要换成存档那一刻的脸)
-  const [contHover, setContHover] = useState(false);
-
   // ---- 立绘:按场合挑表情,按脸摆 ----
   const pose = poseOf(variant)[portrait ? 'port' : 'land'];
   // 指到「继续」:换成存档那一刻的表情(lastMood);没有这个表情或没传就退回默认那几种(spriteForMood 自己兜底)
-  const expr = mood !== 'idle' ? spriteForMood(sprites, mood, contHover ? lastMood : null) : idle;
+  const expr = mood === 'resume' ? spriteForMood(sprites, 'continue', lastMood) : spriteForMood(sprites, mood);
   const layer: Layer | null = useMemo(() => {
     const src = expr ? spriteImageUrl(expr) : null;
     if (!expr || !src) return null;
@@ -228,7 +235,7 @@ export function VNTitle({
     return { key: expr.id, src, style };
   }, [expr, faces, pose, box.h]);
 
-  const hover = (m: TitleMood) => () => {
+  const hover = (m: TitleMood | 'resume') => () => {
     window.clearTimeout(moodTimer.current);
     setMood(m);
   };
@@ -359,22 +366,10 @@ export function VNTitle({
               className={`${m.sub ? 'has-sub' : ''}${m.isCont ? ' has-cont' : ''}`}
               onClick={unlessLeaving(m.run)}
               aria-busy={(starting && m.run === newStory) || undefined}
-              onPointerEnter={() => {
-                hover(m.mood)();
-                if (m.isCont) setContHover(true);
-              }}
-              onPointerLeave={() => {
-                unhover();
-                if (m.isCont) setContHover(false);
-              }}
-              onFocus={() => {
-                hover(m.mood)();
-                if (m.isCont) setContHover(true);
-              }}
-              onBlur={() => {
-                unhover();
-                if (m.isCont) setContHover(false);
-              }}
+              onPointerEnter={hover(m.isCont ? 'resume' : m.mood)}
+              onPointerLeave={unhover}
+              onFocus={hover(m.isCont ? 'resume' : m.mood)}
+              onBlur={unhover}
               disabled={m.zh !== '角色' && m.zh !== '设置' && disabled(m.mood)}
             >
               <svg className="star" viewBox="-10 -10 20 20" aria-hidden="true">

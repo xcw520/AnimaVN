@@ -81,6 +81,7 @@ DEFAULT_CONNECTIONS = {
     "gpt_sovits": ("本机 GPT-SoVITS", "http://127.0.0.1:9880"),
     "indextts": ("本机 IndexTTS", "http://127.0.0.1:9890"),
     "fish": ("Fish Audio", "https://api.fish.audio"),
+    "breeze": ("Breeze Blue", "https://api.breeze.blue/v1"),
     "minimax": ("MiniMax", "https://api.minimaxi.com"),
     "openai": ("中转站", ""),
 }
@@ -132,7 +133,7 @@ def voice_counts(pack: dict) -> tuple[int, int, int]:
 NO_MODEL = "没有模型"
 RELAY_ONLY = "用不上:只认音色名"
 # 只有音色名、没有参考音频的两种连接
-NAME_ONLY = ("openai", "minimax")
+NAME_ONLY = ("openai", "minimax", "breeze")
 # 有模型的声音挂到不用模型的连接 / 本来就只有参考音频时,给玩家看的灰字
 CLONE_NOTES = {"fish": "只用参考音频克隆,没那么像", "indextts": "只用参考音频"}
 REF_NOTES = {"fish": "用参考音频克隆", "indextts": "用参考音频"}

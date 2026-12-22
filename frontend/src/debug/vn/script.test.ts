@@ -171,3 +171,20 @@ describe('流式时只藏写了一半的标签', () => {
     expect(shown('她笑了。<spa')).toEqual(parseReply('她笑了。<spa', opts).lines.map((l) => l.text));
   });
 });
+
+describe('同一个立绘标签下的连续多行台词', () => {
+  it('紧挨着的连续台词继承前一句的角色说话人,隔了空行或旁白的仍按 untagged 处理', () => {
+    const raw = [
+      '<sprite:慌张>',
+      '「本来确实只打算给你点一杯的。」',
+      '「刚才一边回复消息一边下单，手滑没看清数量。」',
+      '',
+      '「怎么买这么多？」',
+    ].join('\n');
+    expect(parseReply(raw, opts).lines.map((l) => [l.speaker, Boolean(l.untagged), l.text])).toEqual([
+      ['星绘', false, '「本来确实只打算给你点一杯的。」'],
+      ['星绘', false, '「刚才一边回复消息一边下单，手滑没看清数量。」'],
+      [null, true, '「怎么买这么多？」'],
+    ]);
+  });
+});

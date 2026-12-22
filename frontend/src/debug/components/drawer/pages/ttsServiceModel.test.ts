@@ -106,7 +106,7 @@ describe('form', () => {
 
 describe('fish and relay', () => {
   it('has the type order and which types take a plugin', () => {
-    expect(TYPE_ORDER.map((t) => TYPE_LABEL[t])).toEqual(['GPT-SoVITS', 'Fish Audio', 'MiniMax', 'IndexTTS-2.5', 'OpenAI 兼容']);
+    expect(TYPE_ORDER.map((t) => TYPE_LABEL[t])).toEqual(['GPT-SoVITS', 'Fish Audio', 'Breeze Blue', 'MiniMax', 'IndexTTS-2.5', 'OpenAI 兼容']);
     expect([hasPlugin('gpt_sovits'), hasPlugin('indextts'), hasPlugin('fish'), hasPlugin('openai')]).toEqual([true, true, false, false]);
   });
   it('fish may leave the address empty; relay may borrow it', () => {
@@ -187,6 +187,10 @@ describe('minimax', () => {
     { id: 'Japanese_DecisivePrincess', name: 'Decisive Princess' },
   ];
   it('is a cloud type with voice rows and no plugin', () => {
+    expect([isCloud('breeze'), hasVoiceRows('breeze'), hasPlugin('breeze')]).toEqual([true, true, false]);
+    const breeze = withType({ ...newForm('openai'), api_key: 'other', base_url: 'https://example.org' }, 'breeze');
+    expect(breeze.base_url).toBe('https://api.breeze.blue/v1');
+    expect(breeze.api_key).toBe('');
     expect([isCloud('minimax'), hasVoiceRows('minimax'), hasPlugin('minimax')]).toEqual([true, true, false]);
     expect([hasVoiceRows('openai'), hasVoiceRows('fish'), hasVoiceRows('gpt_sovits')]).toEqual([true, false, false]);
   });

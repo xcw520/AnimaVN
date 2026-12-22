@@ -390,7 +390,7 @@ interface LoadedProps {
 function Loaded({ profile, connection, connections, patch, header, spriteLabels, onChanged, notify, benchStage }: LoadedProps) {
   const isIndex = connection?.api_type === 'indextts';
   const kind = connection?.api_type;
-  const isRelay = kind === 'openai' || kind === 'minimax';
+  const isRelay = kind === 'openai' || kind === 'breeze' || kind === 'minimax';
   const emotions = profile.emotions;
   const [selId, setSelId] = useState<string | null>(emotions[0]?.id ?? null);
   const sel = emotions.find((e) => e.id === selId) ?? emotions[0] ?? null;
@@ -734,16 +734,16 @@ function VoiceSettings({
               }}
             />
           </div>
-          {kind === 'openai' || kind === 'minimax' ? (
+          {kind === 'openai' || kind === 'breeze' || kind === 'minimax' ? (
             <div className="vo-set-field wide">
               <FieldLabel
                 text="音色名"
-                help={kind === 'minimax' ? 'MiniMax 的音色 ID,比如 female-shaonv;在语音服务页能从列表里选' : '中转站那边的音色名,比如 alloy、nova'}
+                help={kind === 'breeze' ? '在语音服务页搜索 Breeze Blue 音色，或填写音色 ID' : kind === 'minimax' ? 'MiniMax 的音色 ID,比如 female-shaonv;在语音服务页能从列表里选' : '中转站那边的音色名,比如 alloy、nova'}
               />
               <CommitInput
                 label="音色名"
                 value={profile.params?.voice ?? ''}
-                placeholder={kind === 'minimax' ? 'female-shaonv' : 'alloy'}
+                placeholder={kind === 'breeze' ? 'Breeze Blue 音色 ID' : kind === 'minimax' ? 'female-shaonv' : 'alloy'}
                 onCommit={(v) => {
                   const body = voiceNamePatch(profile, v);
                   return body ? saveVoice(body) : false;

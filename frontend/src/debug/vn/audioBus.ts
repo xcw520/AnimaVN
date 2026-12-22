@@ -111,6 +111,7 @@ export class AudioBus {
   private duckLevel = DEFAULT_DUCK_LEVEL;
   private ducks: DuckState = new Map();
   private isActive = false;
+  private hostHidden = false;
   private suspendTimer: ReturnType<typeof setTimeout> | undefined;
   private unlockListeners = new Set<() => void>();
   /** 总线还没解锁时给短音效试听另开的那个 */
@@ -124,16 +125,26 @@ export class AudioBus {
     if (this.doc) {
       const doc = this.doc;
       // 切到后台就停,回来接着放(手机锁屏、切 App 时不该一直响)
-      doc.addEventListener('visibilitychange', () => {
-        if (!this.ctx) return;
-        if (doc.hidden) void this.ctx.suspend().catch(() => {});
-        else if (this.isActive) void this.ctx.resume().catch(() => {});
-      });
+      doc.addEventListener('visibilitychange', () => this.syncVisibility());
     }
   }
 
+  /** DSH 收起浮窗不会触发 visibilitychange，单独记录宿主可见性。 */
+  setHostVisible(visible: boolean) {
+    if (this.hostHidden === !visible) return;
+    this.hostHidden = !visible;
+    if (this.hostHidden) void this.shortCtx?.suspend().catch(() => {});
+    this.syncVisibility();
+  }
+
+  private syncVisibility() {
+    if (!this.ctx) return;
+    if (this.hidden) void this.ctx.suspend().catch(() => {});
+    else if (this.isActive) void this.ctx.resume().catch(() => {});
+  }
+
   private get hidden(): boolean {
-    return this.doc?.hidden ?? false;
+    return this.hostHidden || !!this.doc?.hidden;
   }
 
   /** 语音、背景音乐、短音效共用的 AudioContext(iOS 只用解锁一次)。还没解锁时是 null */
@@ -166,6 +177,7 @@ export class AudioBus {
       const ctx = this.createContext();
       if (!ctx) return;
       this.ctx = ctx;
+      if (this.hostHidden) void ctx.suspend().catch(() => {});
       this.master = ctx.createGain();
       this.master.connect(ctx.destination);
       const nodes = new Map<Channel, ChannelNodes>();
@@ -238,6 +250,7 @@ export class AudioBus {
    * 自己另开的那个、直接接扬声器 —— 试听是点按钮触发的,resume 在手势里
    */
   shortOut(channel: ShortChannel): { ac: AudioContext; out: AudioNode } | null {
+    if (this.hostHidden) return null;
     const ac = this.shortContext();
     if (!ac) return null;
     const out = ac === this.ctx ? this.input(channel) : null;
@@ -255,7 +268,7 @@ export class AudioBus {
    * 这时候放个音效把它叫醒,BGM 和语音就在后台接着响了 —— 后台不出音效
    */
   mayWake(ac: AudioContext): boolean {
-    return !(ac === this.ctx && this.hidden);
+    return !this.hostHidden && !(ac === this.ctx && this.hidden);
   }
 
   private loadClip(file: string): Promise<AudioBuffer | null> {
@@ -299,7 +312,7 @@ export class AudioBus {
       await ac.resume().catch(() => undefined);
     }
     const buf = await this.loadClip(file);
-    if (!buf) return;
+    if (!buf || this.hostHidden) return;
     const src = ac.createBufferSource();
     src.buffer = buf;
     const gain = ac.createGain();
@@ -310,3 +323,10 @@ export class AudioBus {
 }
 
 export const audioBus = new AudioBus();
+
+if (typeof window !== 'undefined' && window.parent !== window) {
+  window.addEventListener('message', ({ source, data }) => {
+    if (source !== window.parent || data?.type !== 'dania:galgame-visibility') return;
+    if (typeof data.visible === 'boolean') audioBus.setHostVisible(data.visible);
+  });
+}

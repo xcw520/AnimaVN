@@ -4,6 +4,7 @@
  * 每台的测试结果和左栏的状态字是同一份(抽屉打开时各测一次,PluginsDrawer 管)。
  */
 
+import { useState } from 'react';
 import { debugApi, type TtsApiType, type TtsConnection, type TtsConnectionPatch } from '../../../lib/api';
 import type { VoicePluginState } from '../../../plugins/useVoicePlugin';
 import { CommitField, DeleteButton } from '../../pluginFields';
@@ -14,7 +15,39 @@ import { useDrawerSkin } from '../skinContext';
 import { ttsSummary, type TtsTest } from '../globalStatus';
 import { Tip } from '../Tip';
 import { TtsServiceGame } from './TtsServiceGame';
-import { pairCodePlaceholder } from './ttsServiceModel';
+import { BreezeCatalog } from './BreezeCatalog';
+import { DEFAULT_URL, keyPlaceholder, pairCodePlaceholder, rowsFrom, voicesOn } from './ttsServiceModel';
+
+function BreezeKey({ saved, busy, submit }: {
+  saved: boolean;
+  busy: boolean;
+  submit: (key: string) => Promise<boolean>;
+}) {
+  const [key, setKey] = useState('');
+  const commit = async () => {
+    if (!busy && key.trim() && await submit(key.trim())) setKey('');
+  };
+  return (
+    <div style={{ gridColumn: '1 / -1', display: 'grid', gap: 8 }}>
+      <label className="pl-field">
+        <span className="conn-label">Breeze Blue API Key</span>
+        <input className="text-input" type="password" autoComplete="new-password" spellCheck={false}
+          disabled={busy} value={key} placeholder={saved ? keyPlaceholder(true) : '粘贴 Breeze Blue API Key'}
+          onChange={(e) => setKey(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.stopPropagation();
+              void commit();
+            }
+          }} />
+      </label>
+      <button className="btn small" type="button" disabled={busy || !key.trim()} onClick={() => void commit()}>
+        保存并测试连接
+      </button>
+    </div>
+  );
+}
 
 function testText(t: TtsTest | undefined): { text: string; ok: boolean | null } {
   if (t === undefined) return { text: '', ok: null };
@@ -44,7 +77,9 @@ export function TtsServicePage({
   const add = (api_type: TtsApiType) =>
     run('添加中', async () => {
       await debugApi.createTtsConnection(
-        api_type === 'indextts'
+        api_type === 'breeze'
+          ? { name: 'Breeze Blue', api_type, base_url: DEFAULT_URL.breeze }
+          : api_type === 'indextts'
           ? { name: 'IndexTTS', api_type, base_url: 'http://127.0.0.1:9890', emo_alpha: 1 }
           : { name: 'GPT-SoVITS', api_type, base_url: 'http://127.0.0.1:9880', sample_steps: 64 },
       );
@@ -101,6 +136,9 @@ export function TtsServicePage({
             <button type="button" className="btn small" disabled={!!busy} onClick={() => void add('indextts')}>
               + IndexTTS-2.5
             </button>
+            <button type="button" className="btn small" disabled={!!busy} onClick={() => void add('breeze')}>
+              + Breeze Blue
+            </button>
           </>
         }
       >
@@ -130,23 +168,47 @@ export function TtsServicePage({
                 </div>
                 <div className="dw-conn-fields">
                   <CommitField label="名字" value={c.name} onCommit={(v) => save(c, { name: v })} />
-                  <CommitField
-                    label="地址"
-                    value={c.base_url}
-                    placeholder={c.api_type === 'indextts' ? 'http://127.0.0.1:9890' : 'http://127.0.0.1:9880'}
-                    onCommit={(v) => save(c, { base_url: v })}
-                  />
-                  {c.api_type === 'indextts' ? (
-                    <CommitField label="情绪强度" value={String(c.emo_alpha)} placeholder="0.6" onCommit={(v) => setAlpha(c, v)} />
+                  {c.api_type === 'breeze' ? (
+                    <>
+                      <span className="dw-muted" style={{ overflowWrap: 'anywhere' }}>{c.base_url}</span>
+                      <BreezeKey saved={!!c.has_api_key} busy={!!busy || tests[c.id] === 'pending'}
+                        submit={async (api_key) => {
+                          const ok = await save(c, { api_key });
+                          if (ok) onTest(c.id);
+                          return ok;
+                        }} />
+                      {c.has_api_key && (
+                        <div style={{ gridColumn: '1 / -1', minWidth: 0 }}>
+                          <span className="dw-muted">添加后可在游戏里选用。合成台词会发送文本至 Breeze Blue 并消耗额度。</span>
+                          <BreezeCatalog id={c.id} rows={rowsFrom(voicesOn(voice.profiles, c.id))} disabled={!!busy}
+                            onAdd={(row) => void run('添加音色中', async () => {
+                              await debugApi.createVoice({ name: row.label || row.name, connection_id: c.id,
+                                text_lang: row.lang, params: { voice: row.name } });
+                            })} />
+                        </div>
+                      )}
+                    </>
                   ) : (
                     <>
-                      <CommitField label="采样步数" value={String(c.sample_steps)} placeholder="64" onCommit={(v) => setSteps(c, v)} />
                       <CommitField
-                        label="配对码"
-                        value=""
-                        placeholder={pairCodePlaceholder(!!c.has_pair_code)}
-                        onCommit={(v) => save(c, { pair_code: v })}
+                        label="地址"
+                        value={c.base_url}
+                        placeholder={c.api_type === 'indextts' ? 'http://127.0.0.1:9890' : 'http://127.0.0.1:9880'}
+                        onCommit={(v) => save(c, { base_url: v })}
                       />
+                      {c.api_type === 'indextts' ? (
+                        <CommitField label="情绪强度" value={String(c.emo_alpha)} placeholder="0.6" onCommit={(v) => setAlpha(c, v)} />
+                      ) : (
+                        <>
+                          <CommitField label="采样步数" value={String(c.sample_steps)} placeholder="64" onCommit={(v) => setSteps(c, v)} />
+                          <CommitField
+                            label="配对码"
+                            value=""
+                            placeholder={pairCodePlaceholder(!!c.has_pair_code)}
+                            onCommit={(v) => save(c, { pair_code: v })}
+                          />
+                        </>
+                      )}
                     </>
                   )}
                 </div>

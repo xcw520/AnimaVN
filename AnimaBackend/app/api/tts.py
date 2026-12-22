@@ -7,7 +7,7 @@ import dataclasses
 import re
 import time
 from collections.abc import Callable, Sequence
-from typing import Protocol
+from typing import Literal, Protocol
 from urllib.parse import quote, urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -42,6 +42,7 @@ from app.tts import delivery
 from app.tts import files as voice_files
 from app.tts.base import TTSEngine, TTSError, VoiceSpec
 from app.tts.indextts import emo_mode
+from app.tts.breeze import OFFICIAL as BREEZE_OFFICIAL, BreezeEngine
 from app.tts.minimax import OFFICIAL as MINIMAX_OFFICIAL
 from app.tts.minimax import MiniMaxEngine, emotion_for
 from app.tts.openai_speech import OpenAiSpeechEngine
@@ -81,6 +82,8 @@ def _clean_url(raw: str, api_type: str = "gpt_sovits") -> str:
     url = raw.strip().rstrip("/")
     if api_type == "fish" and not url:
         return FISH_OFFICIAL
+    if api_type == "breeze":
+        return BREEZE_OFFICIAL
     if api_type == "minimax":
         if not url:
             return MINIMAX_OFFICIAL
@@ -188,6 +191,8 @@ def update_connection(conn_id: str, req: TtsConnectionUpdate, db: Session = Depe
         count = _profile_count(conn_id, db)
         if count:
             raise HTTPException(400, f"还有 {count} 个声音在用这条连接,先给它们换一条")
+        if "breeze" in (conn.api_type, req.api_type):
+            _with_option(conn, "api_key", None)
         conn.api_type = req.api_type
     if req.name is not None:
         conn.name = _clean_name(req.name)
@@ -248,7 +253,7 @@ async def test_connection(conn_id: str, db: Session = Depends(get_db)):
     # 云端服务的文件由 AnimaVN 随请求带过去,route 算 same:声音编辑器别再提示手动放文件
     if conn.api_type == "openai":
         return TtsTestOut(ms=out.ms, route="same", model_count=getattr(engine, "last_model_count", None))
-    if conn.api_type == "fish":
+    if conn.api_type in ("fish", "breeze"):
         return TtsTestOut(ms=out.ms, route="same")
     if conn.api_type == "minimax":
         return TtsTestOut(ms=out.ms, route="same", voice_count=getattr(engine, "last_voice_count", None))
@@ -290,6 +295,20 @@ async def connection_models(conn_id: str, db: Session = Depends(get_db)):
     engine = _engine(conn)
     assert isinstance(engine, OpenAiSpeechEngine)
     return await _list_models(engine)
+
+
+@router.get("/connections/{conn_id}/catalog")
+async def breeze_catalog(
+    conn_id: str, search: str = "", lang: str = "zh", page: int = 1,
+    source: Literal["personal", "default", "all"] = "all", db: Session = Depends(get_db),
+):
+    engine = _engine(_load_conn(conn_id, db))
+    if not isinstance(engine, BreezeEngine) or lang not in ("zh", "ja") or page < 1:
+        raise HTTPException(400, "请选择 Breeze Blue 连接、语言和有效页码")
+    try:
+        return await engine.catalog(search, lang, page, source=source)
+    except TTSError as e:
+        raise HTTPException(e.status, e.message) from e
 
 
 @router.post("/connections/{conn_id}/voices", response_model=TtsVoicesOut)
@@ -491,7 +510,7 @@ def _openai_spec(profile: VoiceProfile, row: VoiceEmotion | None) -> tuple[Voice
 
 
 # MiniMax 和中转站一样只有音色名;它的情绪是请求里的一个词,在 _voice_for 里按立绘表情名补上
-_SPEC_BUILDERS = {"indextts": _indextts_spec, "fish": _fish_spec, "openai": _openai_spec, "minimax": _openai_spec}
+_SPEC_BUILDERS = {"indextts": _indextts_spec, "fish": _fish_spec, "openai": _openai_spec, "minimax": _openai_spec, "breeze": _openai_spec}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -600,7 +619,7 @@ def register_splicer(splicer: Splicer | None) -> None:
 
 def _splice_plan(wanted: bool, text: str, v: VoiceChoice, db: Session) -> SplicePlan | None:
     """请求要了拼接、有卡带登记了拼接器、它也说这句拼,才拼"""
-    if not wanted or _splicer is None or v.conn.api_type in ("openai", "minimax"):
+    if not wanted or _splicer is None or v.conn.api_type in ("openai", "minimax", "breeze"):
         return None
     return _splicer(text, v, db)
 

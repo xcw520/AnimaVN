@@ -294,6 +294,7 @@ export function extractTags(
  */
 function attributeSpans(
   spans: Span[],
+  text: string,
   tags: readonly ExtractedTag[],
   lineIndexes: readonly number[],
   charName: string,
@@ -314,7 +315,14 @@ function attributeSpans(
       s.speaker = userName;
       return { player: true };
     }
-    if (strict && s.speaker === charName && !tagged.has(s.group) && !jev.loose?.has(i)) {
+    // 非 Jev 严格模式下:同一角色在同一个 <sprite> 下紧挨着连续说的多行台词(中间没有空行或旁白),
+    // 自动继承前一句的说话人,避免第二句被误判成 untagged 而跳过朗读
+    const continuesChar =
+      !jev.strict &&
+      i > 0 &&
+      spans[i - 1].speaker === charName &&
+      !/\n\s*\n/.test(text.slice(spans[i - 1].end, s.start));
+    if (strict && s.speaker === charName && !tagged.has(s.group) && !continuesChar && !jev.loose?.has(i)) {
       s.speaker = null;
       return { untagged: true };
     }
@@ -353,7 +361,7 @@ export function parseReply(
   const lineIndexes = tags.map((t) => spans.findIndex((s) => s.end > t.pos));
 
   // 4. 按标签校正说话人:玩家台词、没带立绘标签的台词
-  const marks = attributeSpans(spans, tags, lineIndexes, opts.charName, opts.userName, opts);
+  const marks = attributeSpans(spans, text, tags, lineIndexes, opts.charName, opts.userName, opts);
 
   const lines: VNLine[] = spans.map((s, i) => ({
     speaker: s.speaker,

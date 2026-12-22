@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app import bindings
 from app.config import settings
+from app.llm import dsh_provider
 from app.models import (
     ApiConnection,
     AppSetting,
@@ -44,9 +45,22 @@ def seed_default_persona(db: Session) -> None:
     db.commit()
 
 
+def _dsh_connection(active: bool) -> ApiConnection:
+    return ApiConnection(name="DSH（当前会话）", api_type="dsh", model="跟随当前会话", is_active=active)
+
+
 def seed_default_connections(db: Session) -> None:
     """First run only: a mock connection, plus real ones for any keys in .env."""
-    if db.scalars(select(ApiConnection)).first() is not None:
+    existing = db.scalars(select(ApiConnection)).all()
+    if existing:
+        # Upgrade Mock only once. A later explicit choice (including Mock) wins.
+        if dsh_provider.available() and not any(c.api_type == "dsh" for c in existing):
+            active = next((c for c in existing if c.is_active), None)
+            use_dsh = active is None or active.api_type == "mock"
+            if use_dsh and active is not None:
+                active.is_active = False
+            db.add(_dsh_connection(use_dsh))
+            db.commit()
         return
     conns = [ApiConnection(name="Mock（本地测试）", api_type="mock", model="mock")]
     if settings.anthropic_api_key:
@@ -69,6 +83,8 @@ def seed_default_connections(db: Session) -> None:
             )
         )
     # prefer a real connection as the active one; mock only if that's all there is
+    if dsh_provider.available():
+        conns.append(_dsh_connection(True))
     conns[-1].is_active = True
     db.add_all(conns)
     db.commit()

@@ -75,6 +75,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
 
   const selected = connections?.find((c) => c.id === selectedId) ?? null;
   // 表单和这条连接(新建时是空表单)不一样 = 有没保存的改动,包括刚填的 API key
+  const dsh = selected?.api_type === 'dsh';
   const formDirty = JSON.stringify(form) !== JSON.stringify(formFrom(selected));
   const confirm = useConfirm();
   const confirmDiscard = async () =>
@@ -297,7 +298,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
 
   const ping = () =>
     runTest('ping', async () => {
-      if (formDirty && selectedId) {
+      if (formDirty && selectedId && !dsh) {
         const models = await debugApi.previewConnectionModels({
           api_type: form.api_type,
           base_url: form.base_url || null,
@@ -388,7 +389,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
                 {busy === 'save' && <span className="spinner" />}
                 {busy === 'save' ? '保存中…' : '保存'}
               </button>
-              {selectedId && (
+              {selectedId && !dsh && (
                 <button
                   className={`btn small danger${deleteArmed ? ' armed' : ''}`}
                   onClick={remove}
@@ -405,7 +406,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
               <span className="conn-label">名称 · NAME</span>
               <input
                 className="text-input"
-                value={form.name}
+                readOnly={dsh} value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="例:OpenRouter / 本地 Ollama"
               />
@@ -414,9 +415,10 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
               <span className="conn-label">类型 · API TYPE</span>
               <select
                 className="select"
-                value={form.api_type}
+                disabled={dsh} value={form.api_type}
                 onChange={(e) => setForm((f) => ({ ...f, api_type: e.target.value as ApiType }))}
               >
+                {dsh && <option value="dsh">DSH · 当前会话</option>}
                 <option value="openai_compatible">OpenAI 兼容</option>
                 <option value="anthropic">Anthropic</option>
                 <option value="gemini">Gemini</option>
@@ -424,7 +426,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
               </select>
             </label>
 
-            {form.api_type !== 'mock' && (
+            {!dsh && form.api_type !== 'mock' && (
               <>
                 <label className="conn-field span-2">
                   <span className="conn-label">BASE URL</span>
@@ -454,11 +456,11 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
               <div className="conn-row">
                 <input
                   className="text-input conn-model-input"
-                  value={form.model}
+                  readOnly={dsh} value={form.model}
                   onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
                   placeholder="例:claude-sonnet-5 / gpt-4o / llama3"
                 />
-                {form.api_type !== 'mock' && (
+                {!dsh && form.api_type !== 'mock' && (
                   <button className="btn small" onClick={refreshModels} disabled={busy !== null}>
                     {busy === 'refresh' && <span className="spinner" />}
                     {busy === 'refresh' ? '刷新中…' : '刷新列表'}
@@ -483,7 +485,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
             </label>
 
             {/* 和流式一样跟着连接走:认不认、认哪几档是服务和模型的事 */}
-            {form.api_type !== 'mock' && (
+            {!dsh && form.api_type !== 'mock' && (
               <label className="conn-field span-2">
                 <span className="conn-label">思考 · THINKING</span>
                 <select
@@ -505,7 +507,7 @@ export function ConnectionsDrawer({ connections: shared, notify, onClose, onChan
               </label>
             )}
 
-            {cachedModels.length > 0 && (
+            {!dsh && cachedModels.length > 0 && (
               <label className="conn-field span-2">
                 <span className="conn-label">可用模型 · {cachedModels.length} 个</span>
                 <select

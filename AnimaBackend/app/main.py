@@ -91,7 +91,11 @@ async def lifespan(app: FastAPI):
     report = migrations_startup.run(app_version())
     if report.status not in ("failed", "blocked"):
         _prepare(copy_blobs=not report.of("pending"))
-    yield
+    try:
+        yield
+    finally:
+        from app.tts.zh_guard import shutdown
+        await shutdown()
 
 
 app = FastAPI(title="AnimaBackend API", lifespan=lifespan)

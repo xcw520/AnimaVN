@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { VNLine } from '../vn/script';
 import { vnTagKinds } from '../vn/tags';
-import { parseBilingual } from './lang';
+import { parseBilingual, speechText } from './lang';
 
 const kinds = vnTagKinds('<sprite:{表情}>', '<bg:{场景}>', '<bgm:{音乐}>', '<cg:{CG}>');
 const parse = (raw: string, streaming: boolean) =>
@@ -208,4 +208,14 @@ describe('parseBilingual:流式时正在写的那行', () => {
       ['她', null, false],
     ]);
   });
+});
+
+it('Claude 英中对照只朗读英语，中文声音保留字幕', () => {
+  const raw = 'Past nine in the evening.\n晚上九点多。\n\n<sprite:平静>\n"Good evening."\n「晚上好。」';
+  const lines = parse(raw, false).lines;
+  expect(lines.map(look)).toEqual([['晚上九点多。','Past nine in the evening.',false],['「晚上好。」','"Good evening."',false]]);
+  expect(speechText(lines[1], 'en')).toBe('Good evening.');
+  expect(speechText(lines[1], 'zh')).toBe('「晚上好。」');
+  expect(speechText(lines[1], 'ja')).toBeNull();
+  expect(speechText(parse('「欢迎回来。」',false).lines[0], 'en')).toBeNull();
 });

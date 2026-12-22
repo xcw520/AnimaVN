@@ -102,7 +102,7 @@ const ENGINE_NAME: Record<TtsApiType, string> = {
   gpt_sovits: 'GPT-SoVITS',
   indextts: 'IndexTTS-2.5',
   fish: 'Fish Audio',
-  minimax: 'MiniMax',
+  breeze: 'Breeze Blue', minimax: 'MiniMax',
   openai: '中转站',
 };
 

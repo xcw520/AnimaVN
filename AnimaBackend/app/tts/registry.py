@@ -10,6 +10,7 @@ from app.tts.base import ServerState, TTSEngine, TTSError
 from app.tts.fish import FishEngine
 from app.tts.gpt_sovits import GptSovitsEngine
 from app.tts.indextts import IndexTtsEngine
+from app.tts.breeze import BreezeEngine
 from app.tts.minimax import MiniMaxEngine
 from app.tts.openai_speech import OpenAiSpeechEngine
 
@@ -56,6 +57,8 @@ def engine_for(conn: TtsConnection) -> TTSEngine:
         engine = IndexTtsEngine(conn.base_url, emo_alpha_of(conn), state)
     elif conn.api_type == "fish":
         engine = FishEngine(conn.base_url, model_of(conn), api_key_of(conn))
+    elif conn.api_type == "breeze":
+        engine = BreezeEngine(api_key_of(conn), state)
     elif conn.api_type == "minimax":
         engine = MiniMaxEngine(conn.base_url, model_of(conn), api_key_of(conn))
     elif conn.api_type == "openai":

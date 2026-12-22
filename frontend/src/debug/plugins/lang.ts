@@ -144,6 +144,8 @@ export const insertLangBlock = (preset: TavernPreset, groupIndex: number, conten
 const KANA_RE = /[ぁ-ゖゝ-ゟァ-ヺー-ヿㇰ-ㇿ]/;
 export const hasKana = (text: string) => KANA_RE.test(text);
 const KANA_G = new RegExp(KANA_RE.source, 'g');
+const looksEnglish = (s: string) => !hasKana(s) && !/\p{Script=Han}/u.test(s) && /[a-z]/i.test(s);
+export const isEnLang = (lang: string) => /(^|_)en$/i.test(lang.trim());
 const HAN_G = /\p{Script=Han}/gu;
 const countOf = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 
@@ -299,6 +301,14 @@ function splitRows(raw: string, kinds: readonly TagKind[], streaming: boolean): 
     if (r.kind === 'blank' || r.open) continue;
     r.kind = looksJapanese(r.content, afterJa) ? 'ja' : 'text';
     afterJa = r.kind === 'ja';
+  }
+  // 英中卡复用外语行槽。只配对紧接着中文翻译的英文行。
+  if (!rows.some((r) => r.kind === 'ja')) {
+    rows.forEach((r, i) => {
+      if (r.kind !== 'text' || r.open || !looksEnglish(r.content)) return;
+      const next = rows.slice(i + 1).find((x) => x.kind !== 'blank');
+      if (next && /\p{Script=Han}/u.test(next.content)) r.kind = 'ja';
+    });
   }
   // 写完的行里还没有日语:看不出这条是不是双语回复,没写完的那行只能照内容判
   // (纯中文的回复照常一个字一个字地出)。只有回复的第一行,还没有假名、也看不出是中文的
@@ -522,6 +532,11 @@ export function parseBilingual(
  * 其他语言的声音念中文,只有日语的句子不念
  */
 export function speechText(line: VNLine, voiceLang: string): string | null {
+  if (isEnLang(voiceLang)) {
+    const en = line.ja ?? line.text;
+    return looksEnglish(en) ? en.replace(/^["“「]|["”」]$/g, '') : null;
+  }
+  if (isJaLang(voiceLang) && line.ja && looksEnglish(line.ja)) return null;
   if (isJaLang(voiceLang)) return line.ja ?? (line.jaOnly ? line.text : null);
   return line.jaOnly ? null : line.text;
 }

@@ -1211,6 +1211,11 @@ export const debugApi = {
     }>(`/api/tts/connections/${id}/test`, { method: 'POST' }),
 
   /** MiniMax 已保存的连接:拉这把 key 能用的音色(系统自带的 + 账号里克隆的) */
+  breezeCatalog: (id: string, search: string, lang: string, page: number, source: 'personal' | 'default' | 'all') =>
+    request<{ voices: { id: string; name: string; description: string; preview: string }[]; more: boolean }>(
+      `/api/tts/connections/${id}/catalog?${new URLSearchParams({ search, lang, source, page: String(page) })}`,
+    ),
+
   listTtsVoices: (id: string) =>
     request<{ voices: TtsVoiceOption[] }>(`/api/tts/connections/${id}/voices`, { method: 'POST' }).then((r) => r.voices),
 
@@ -1741,7 +1746,7 @@ export function sceneThumbUrl(a: SceneAsset, w: number): string | null {
 
 // ---- 语音插件 ----
 
-export type TtsApiType = 'gpt_sovits' | 'indextts' | 'fish' | 'minimax' | 'openai';
+export type TtsApiType = 'gpt_sovits' | 'indextts' | 'fish' | 'minimax' | 'breeze' | 'openai';
 
 /** 语音服务那边现成的一个音色:id 发请求用,name 给人看 */
 export interface TtsVoiceOption {

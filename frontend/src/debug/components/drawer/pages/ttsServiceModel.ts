@@ -28,6 +28,7 @@ export const DEFAULT_URL: Record<TtsApiType, string> = {
   gpt_sovits: 'http://127.0.0.1:9880',
   indextts: 'http://127.0.0.1:9890',
   fish: '',
+  breeze: 'https://api.breeze.blue/v1',
   minimax: '',
   openai: '',
 };
@@ -36,21 +37,22 @@ export const TYPE_LABEL: Record<TtsApiType, string> = {
   gpt_sovits: 'GPT-SoVITS',
   indextts: 'IndexTTS-2.5',
   fish: 'Fish Audio',
+  breeze: 'Breeze Blue',
   minimax: 'MiniMax',
   openai: 'OpenAI 兼容',
 };
 
 /** 类型下拉的顺序 */
-export const TYPE_ORDER: readonly TtsApiType[] = ['gpt_sovits', 'fish', 'minimax', 'indextts', 'openai'];
+export const TYPE_ORDER: readonly TtsApiType[] = ['gpt_sovits', 'fish', 'breeze', 'minimax', 'indextts', 'openai'];
 /** 下拉里选项后面的小字 */
 export const TYPE_SUB: Partial<Record<TtsApiType, string>> = { openai: '中转站,New API 这类' };
 
 /** 装得了 AnimaVN 小插件的(语音机上的服务):测通以后问文件怎么送、有配对码 */
 export const hasPlugin = (t: TtsApiType) => t === 'gpt_sovits' || t === 'indextts';
 /** 云端的:要 key,文件由 AnimaVN 自己带过去 */
-export const isCloud = (t: TtsApiType) => t === 'fish' || t === 'minimax' || t === 'openai';
+export const isCloud = (t: TtsApiType) => t === 'fish' || t === 'breeze' || t === 'minimax' || t === 'openai';
 /** 音色是服务那边现成的、只填音色名的:连接页上一行一个音色 */
-export const hasVoiceRows = (t: TtsApiType) => t === 'openai' || t === 'minimax';
+export const hasVoiceRows = (t: TtsApiType) => t === 'openai' || t === 'breeze' || t === 'minimax';
 
 export const FISH_MODELS = ['drama-3', 's1'] as const;
 export const MINIMAX_MODELS = ['speech-2.8-hd', 'speech-2.8-turbo', 'speech-2.6-hd', 'speech-2.6-turbo'] as const;
@@ -58,6 +60,7 @@ export const DEFAULT_MODEL: Record<TtsApiType, string> = {
   gpt_sovits: '',
   indextts: '',
   fish: 'drama-3',
+  breeze: '',
   minimax: 'speech-2.8-hd',
   openai: 'tts-1',
 };
@@ -207,8 +210,10 @@ export function withType(f: TtsForm, api_type: TtsApiType): TtsForm {
   return {
     ...f,
     api_type,
-    base_url: untouched ? DEFAULT_URL[api_type] : f.base_url,
-    model: modelUntouched ? DEFAULT_MODEL[api_type] : f.model,
+    ...(api_type !== f.api_type && (api_type === 'breeze' || f.api_type === 'breeze')
+      ? { api_key: '', copy_from_llm: '', model: DEFAULT_MODEL[api_type] }
+      : { model: modelUntouched ? DEFAULT_MODEL[api_type] : f.model }),
+    base_url: api_type === 'breeze' || untouched ? DEFAULT_URL[api_type] : f.base_url,
   };
 }
 

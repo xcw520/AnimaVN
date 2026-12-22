@@ -87,6 +87,20 @@
   border-top: 1px solid var(--av-hair);
 }
 
+/* 玩家人设复用编辑器的侧栏，宽度跟随菜单网格，不能沿用编辑器的 340px。 */
+.vn-menu .vn-card-embed > .st-body > .st-inspector {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vn-menu .vn-card-embed > .st-body > .st-inspector .st-inspector-foot {
+  flex-wrap: wrap;
+}
+.vn-menu .vn-card-embed .st-main.pf-main:has(> .pf-persona-list) {
+  gap: 12px;
+  padding: 12px 14px 20px 0;
+}
+
 /* ---- 左栏:目录 ---- */
 .vn-menu .vn-card-embed .pf-toc {
   width: auto;

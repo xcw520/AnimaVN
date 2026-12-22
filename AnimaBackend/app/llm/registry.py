@@ -3,17 +3,20 @@ from sqlalchemy.orm import Session
 
 from app.llm.anthropic_provider import AnthropicProvider
 from app.llm.base import LLMProvider
+from app.llm.dsh_provider import DshProvider
 from app.llm.errors import LLMError
 from app.llm.gemini_provider import GeminiProvider
 from app.llm.mock_provider import MockProvider
 from app.llm.openai_provider import OpenAICompatibleProvider
 from app.models import ApiConnection
 
-API_TYPES = ("openai_compatible", "anthropic", "gemini", "mock")
+API_TYPES = ("openai_compatible", "anthropic", "gemini", "mock", "dsh")
 
 
 def provider_for(conn: ApiConnection) -> LLMProvider:
     """Instantiate the right adapter for a stored connection profile."""
+    if conn.api_type == "dsh":
+        return DshProvider()
     if conn.api_type == "mock":
         return MockProvider()
     if conn.api_type == "anthropic":

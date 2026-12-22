@@ -21,6 +21,7 @@ export interface ModelQuick {
   /** 当前连接的思考深浅(null = 默认);Mock 没有这一行 */
   thinking: ThinkingLevel | null;
   mock: boolean;
+  dsh?: boolean;
   stream: boolean;
   refreshing: boolean;
   refreshedAt: string | null;
@@ -130,16 +131,16 @@ export function ModelWindowBody({ q, onMore }: { q: ModelQuick; onMore: () => vo
       <section>
         <div className="vn-mw-row">
           <span className="vn-mw-k">模型</span>
-          <ModelSelect
+          {q.dsh ? <span>跟随 DSH 当前会话</span> : <ModelSelect
             models={q.models}
             model={q.model}
             refreshing={q.refreshing}
             refreshedAt={q.refreshedAt}
             onModel={q.onModel}
             onRefresh={q.onRefresh}
-          />
+          />}
         </div>
-        {!q.mock && (
+        {!q.mock && !q.dsh && (
           <div className="vn-mw-row">
             <span className="vn-mw-k">
               思考 <Help tip={THINK_TIP} />

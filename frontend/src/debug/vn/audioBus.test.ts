@@ -246,6 +246,35 @@ describe('AudioBus', () => {
     expect(c.resume).toHaveBeenCalledTimes(3);
   });
 
+  it('宿主关闭后切换标签、解锁和音效都不能唤醒，重开时只恢复一次', () => {
+    const { bus, doc, ctx } = setup();
+    bus.unlock();
+    bus.setActive(true, 1800);
+    bus.setHostVisible(false);
+    doc.set(true);
+    doc.set(false);
+    bus.unlock();
+    expect(bus.shortOut('type')).toBeNull();
+    expect(bus.mayWake(bus.context!)).toBe(false);
+    expect(ctx().state).toBe('suspended');
+    bus.setHostVisible(true);
+    bus.setHostVisible(true);
+    expect(ctx().state).toBe('running');
+    expect(ctx().resume).toHaveBeenCalledTimes(2);
+  });
+
+  it('宿主重新打开时页面仍在后台，等页面可见再恢复', () => {
+    const { bus, doc, ctx } = setup();
+    bus.setHostVisible(false);
+    bus.unlock();
+    bus.setActive(true, 1800);
+    doc.set(true);
+    bus.setHostVisible(true);
+    expect(ctx().state).toBe('suspended');
+    doc.set(false);
+    expect(ctx().state).toBe('running');
+  });
+
   it('短音效:解锁前试听另开一个、直接接扬声器;解锁后走总线的声道', () => {
     const { bus, contexts, nodes } = setup();
     const before = bus.shortOut('fx')!;

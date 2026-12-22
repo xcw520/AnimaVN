@@ -78,6 +78,8 @@
   container-type: size;
 }
 .vn-tt-sprite-in {
+  /* 两张立绘只在组内相加，避免过渡中点透出背景，也不提亮场景。 */
+  isolation: isolate;
   position: absolute;
   inset: 0;
   animation: vn-tt-breathe 6s ease-in-out infinite;
@@ -105,10 +107,11 @@
     transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 .vn-tt-spr.entering {
-  animation: vn-tt-in 0.3s ease both;
+  mix-blend-mode: plus-lighter;
+  animation: vn-tt-in 0.16s ease both;
 }
 .vn-tt-spr.leaving {
-  animation: vn-fade-out 0.3s ease both;
+  animation: vn-fade-out 0.16s ease both;
   pointer-events: none;
 }
 

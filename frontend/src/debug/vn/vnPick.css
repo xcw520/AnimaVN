@@ -880,6 +880,10 @@ button.pk-row:focus-visible {
   height: 44px;
   padding: 0 18px;
   font-size: 14px;
+  white-space: nowrap;
+}
+.pk-btns .pk-restart {
+  padding: 0 14px;
 }
 .pk-btns .av-btn.primary {
   flex: 1;
@@ -1065,11 +1069,15 @@ button.pk-row:focus-visible {
   letter-spacing: 0.16em;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
+.vn-pick.portrait .pk-btns .pk-restart,
 .vn-pick.portrait .pk-btns .pk-info-btn {
   background: rgba(16, 17, 28, 0.3);
   border: 0;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
   color: #fff;
+}
+.vn-pick.portrait .pk-btns .pk-restart {
+  padding: 0 12px;
 }
 .vn-pick.portrait .pk-btns .pk-info-btn.on {
   box-shadow: inset 0 0 0 1.5px #fff;

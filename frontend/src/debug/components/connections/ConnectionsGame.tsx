@@ -115,6 +115,7 @@ function ResultBox({ r }: { r: TestResult | null }) {
 
 export function ConnectionsGame(p: ConnGameProps) {
   const { form, selected, selectedId } = p;
+  const dsh = selected?.api_type === 'dsh';
   const mock = form.api_type === 'mock';
   const idle = p.busy === null;
   const creating = selectedId === null;
@@ -201,7 +202,7 @@ export function ConnectionsGame(p: ConnGameProps) {
           <PaperButton kind="primary" sm onClick={p.onSave} disabled={!idle}>
             {p.busy === 'save' ? '保存中…' : '保存'}
           </PaperButton>
-          {!creating && (
+          {!creating && !dsh && (
             <PaperButton kind="danger" sm armed={p.deleteArmed} onClick={p.onDelete} disabled={!idle}>
               {p.busy === 'delete' ? '删除中…' : p.deleteArmed ? '确认删除?' : '删除'}
             </PaperButton>
@@ -216,7 +217,7 @@ export function ConnectionsGame(p: ConnGameProps) {
               {selected.name} · {selected.model || '未设模型'}
             </span>
           )}
-          <span>{creating ? '填好名称、类型、地址和 key,保存以后就能测试' : NOTES.sameData}</span>
+          <span>{creating ? '填好名称、类型、地址和 key,保存以后就能测试' : dsh ? '测试连接可查看当前模型。要使用自己的 API，请点「新建」。' : NOTES.sameData}</span>
           {!creating && <Help tip={TIPS.sameData} />}
         </div>
 
@@ -224,7 +225,7 @@ export function ConnectionsGame(p: ConnGameProps) {
           <Field label="名称">
             <input
               className="text-input"
-              value={form.name}
+              readOnly={dsh} value={form.name}
               onChange={(e) => p.onForm({ name: e.target.value })}
               placeholder="例:OpenRouter / 本地 Ollama"
             />
@@ -232,9 +233,10 @@ export function ConnectionsGame(p: ConnGameProps) {
           <Field label="类型">
             <select
               className="select"
-              value={form.api_type}
+              disabled={dsh} value={form.api_type}
               onChange={(e) => p.onForm({ api_type: e.target.value as ApiType })}
             >
+              {dsh && <option value="dsh">DSH · 当前会话</option>}
               <option value="openai_compatible">OpenAI 兼容</option>
               <option value="anthropic">Anthropic</option>
               <option value="gemini">Gemini</option>
@@ -242,7 +244,7 @@ export function ConnectionsGame(p: ConnGameProps) {
             </select>
           </Field>
 
-          {!mock && (
+          {!dsh && !mock && (
             <>
               {/* 地址不遮(10-26 定):截图要打码自己来 */}
               <Field label="Base URL" span>
@@ -271,12 +273,12 @@ export function ConnectionsGame(p: ConnGameProps) {
             <div className="vn-cn-inrow">
               <input
                 className="text-input mono"
-                value={form.model}
+                readOnly={dsh} value={form.model}
                 onChange={(e) => p.onForm({ model: e.target.value })}
                 placeholder="例:claude-sonnet-5 / gpt-4o / llama3"
                 spellCheck={false}
               />
-              {!mock && (
+              {!dsh && !mock && (
                 <PaperButton sm onClick={p.onRefresh} disabled={!idle}>
                   {p.busy === 'refresh' ? '刷新中…' : '刷新列表'}
                 </PaperButton>
@@ -284,7 +286,7 @@ export function ConnectionsGame(p: ConnGameProps) {
             </div>
           </Field>
 
-          {p.cachedModels.length > 0 && (
+          {!dsh && p.cachedModels.length > 0 && (
             <Field label={`可用模型 · ${p.cachedModels.length} 个`} tip={TIPS.models} span>
               <select
                 className="select mono"
@@ -312,7 +314,7 @@ export function ConnectionsGame(p: ConnGameProps) {
             </div>
             <span className="vn-cn-note">{TIPS.stream}</span>
           </div>
-          {!mock && (
+          {!dsh && !mock && (
             <Field label="思考" tip={TIPS.think} note={NOTES.think} span>
               <select
                 className="select"

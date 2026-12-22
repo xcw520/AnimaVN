@@ -89,6 +89,7 @@ select {
 
 .console {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   height: 100%;
   overflow: hidden;
@@ -2403,6 +2404,29 @@ body.dragging-columns {
   color: var(--text-dim);
   background: var(--bg);
   white-space: nowrap;
+}
+
+.chat-col .conn-drawer {
+  container-type: inline-size;
+}
+
+@container (max-width: 570px) {
+  .conn-drawer-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .conn-drawer-title {
+    white-space: nowrap;
+  }
+  .conn-drawer-sub {
+    display: none;
+  }
+  .conn-active-chip {
+    min-width: 0;
+    max-width: 55%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .conn-drawer-body {
@@ -4873,7 +4897,19 @@ textarea.persona-desc {
 /* 宽屏把全局信息按“连接 → 个人偏好 → API 管理”排开。
    topbar-rest 在桌面是 display:contents,因此它的子项参与顶栏同一条 flex 轴。 */
 @media (min-width: 1001px) {
+  .topbar-brand {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .topbar-label {
+    white-space: nowrap;
+  }
+  .topbar-field .select {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
   .topbar-field {
+    min-width: 0;
     order: 1;
   }
   .topbar-spacer {
@@ -4884,6 +4920,55 @@ textarea.persona-desc {
   }
   .topbar-api-btn {
     order: 4;
+  }
+}
+
+/* 小桌面窗口先收品牌和留白，保留所有操作与下拉框。 */
+@media (min-width: 1001px) and (max-width: 1350px) {
+  .topbar {
+    gap: 7px;
+    padding-inline: 10px;
+  }
+  .topbar-sub {
+    display: none;
+  }
+  .topbar .btn:not(.small) {
+    padding-inline: 8px;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1160px) {
+  .topbar-title-wide {
+    display: none;
+  }
+  .topbar-title-compact {
+    display: inline;
+  }
+  .topbar-model-select {
+    width: 15vw;
+  }
+  .composer {
+    padding-inline: 12px;
+  }
+}
+
+/* 预设列表至少留两行，预算或历史区域变高时可在左栏内滚动。 */
+.left-col > .panel.left {
+  overflow-y: auto;
+}
+.left-col > .panel.left > .panel-body {
+  min-height: 68px;
+}
+
+@media (max-height: 560px) {
+  .console-body .panel-head,
+  .console-body .preset-bar,
+  .console-body .budget-bar,
+  .console-body .composer {
+    padding-block: 5px;
+  }
+  .console-body .composer-bar {
+    margin-bottom: 4px;
   }
 }
 

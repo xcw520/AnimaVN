@@ -3059,6 +3059,17 @@ export function VNScreen({
             setTitle(false);
             if (id !== currentCardId) onPickCard(id, false);
           }}
+          onRestart={(id) => {
+            const done = onPickCard(id, true);
+            if (done) {
+              return done.finally(() => {
+                setPicking(false);
+                setTitle(false);
+              });
+            }
+            setPicking(false);
+            setTitle(false);
+          }}
           onImport={onImportCard}
           onExport={onExportCard}
           freshId={freshCardId}

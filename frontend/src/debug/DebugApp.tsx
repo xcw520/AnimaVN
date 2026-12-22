@@ -118,6 +118,7 @@ import {
 import { presetFromStored, presetToFileJson, presetToStored } from './lib/presetStore';
 import { loadLastPresetId, saveLastPresetId } from './lib/lastPreset';
 import { wantsPlayMode } from './lib/playMode';
+import { bookmarkedChat, findResumeCard, lastPlayedCard, rememberPlayedCard } from './lib/playResume';
 import { throttle } from './lib/throttle';
 import {
   DEFAULT_SPRITE_CONFIG,
@@ -352,22 +353,17 @@ function loadPanelWidth(key: string, fallback: number): number {
     换个小窗载入时加起来会超窗口,把 minmax(0,1fr) 的聊天列压成 0 */
 const CHAT_MIN = 420;
 
-/** 按当前窗口宽把两栏的持久化宽度收一收。挂载时算一次,
-    从移动端布局切回桌面端时再算一次 —— 在手机尺寸挂载的话,
-    innerWidth - CHAT_MIN 是负的,两栏会被压到 PANEL_MIN 那一档 */
+// 两条可拖动分隔线各占 5px。窗口缩小时只限制显示宽度，保留用户存下的值。
+const panelBudget = () => Math.max(PANEL_MIN * 2, window.innerWidth - CHAT_MIN - 10);
+
 function fitPanels(): { left: number; right: number } {
   const left = loadPanelWidth('debug.leftW', DEFAULT_LEFT);
   const right = loadPanelWidth('debug.rightW', DEFAULT_RIGHT);
-  // 两栏加起来最多能占这么宽,剩下的归聊天列
-  const budget = window.innerWidth - CHAT_MIN;
+  const budget = panelBudget();
   if (left + right <= budget) return { left, right };
-  // 装不下就按各自占比一起收。早先是「左栏先吃满、右栏拿剩下的」——
-  // 左栏存着 496 时右栏被压到下限,聊天列还是只剩 300,等于 CHAT_MIN 没兜住
-  const scale = budget / (left + right);
-  return {
-    left: clampPanel(Math.floor(left * scale)),
-    right: clampPanel(Math.floor(right * scale)),
-  };
+  const scaled = Math.round((left * budget) / (left + right));
+  const fitted = Math.max(PANEL_MIN, Math.min(scaled, budget - PANEL_MIN));
+  return { left: fitted, right: budget - fitted };
 }
 
 export default function DebugApp() {
@@ -502,13 +498,15 @@ export default function DebugApp() {
   useEffect(() => {
     setLeftCollapsed(isMobile);
     setRightCollapsed(isMobile);
-    // 在手机尺寸挂载时两栏宽被压到了最窄一档,回桌面端得按新窗口宽重算,
-    // 否则三栏一直是 230+230 那副样子(localStorage 里其实存着更宽的值)
-    if (!isMobile) {
+    if (isMobile) return;
+    const resizePanels = () => {
       const fit = fitPanels();
       setLeftW(fit.left);
       setRightW(fit.right);
-    }
+    };
+    resizePanels();
+    window.addEventListener('resize', resizePanels);
+    return () => window.removeEventListener('resize', resizePanels);
   }, [isMobile]);
   const [toast, setToast] = useState<{ kind: 'ok' | 'error'; message: string } | null>(null);
 
@@ -550,8 +548,7 @@ export default function DebugApp() {
     saveCustomMacros(next);
   };
 
-  // 视觉小说模式。刻意不跨刷新保留:开机不会自动选角色卡,刷新后直接进视觉小说
-  // 只会看到一个「先选卡」的空界面 —— 还不如回到开始界面,选完卡再点一次入口
+  // 启动器进入标题页并恢复上次的存档，直接打开调试台仍由用户选卡。
   const [vnOpen, setVnOpen] = useState(false);
   const toggleVn = (open: boolean) => {
     setMobileMenu(false);
@@ -559,7 +556,7 @@ export default function DebugApp() {
     if (open) bgmPlayer.unlock();
     setVnOpen(open);
   };
-  // 从启动器打开(debug.html?play=1):先黑屏放 logo,封面要的图下好了再「点击进入游戏」,点了进没选角色的封面。
+  // 从启动器打开(debug.html?play=1):先黑屏放 logo,封面要的图下好了再「点击进入游戏」,点了进标题页。
   // 用户 10-21:不要进去以后看见角色头像一个个冒出来。
   // loading 在下图 / ready 等点 / leaving 白光铺满、等封面画出来 / fading 白光散开
   const [splash, setSplash] = useState<'loading' | 'ready' | 'leaving' | 'fading' | null>(() =>
@@ -610,7 +607,7 @@ export default function DebugApp() {
   const [libraryReload, setLibraryReload] = useState(0);
 
   // 三栏宽度:初始从 localStorage 恢复,拖动时实时更新,松手时持久化。
-  // 恢复时以「聊天列至少 CHAT_MIN」收一收两栏 —— 只收载入值,拖动仍按用户手上的来
+  // 恢复时以「聊天列至少 CHAT_MIN」收一收两栏 —— 载入、缩放窗口和拖动都留出聊天区
   const [leftW, setLeftW] = useState(() => fitPanels().left);
   const [rightW, setRightW] = useState(() => fitPanels().right);
   const draggingSide = useRef<'left' | 'right' | null>(null);
@@ -1205,13 +1202,14 @@ export default function DebugApp() {
     setSavedCards((prev) =>
       prev.map((c) => (c.id === forCardId ? { ...c, last_chat_id: forChatId } : c)),
     );
+    rememberPlayedCard(forCardId);
     void debugApi.updateCard(forCardId, { last_chat_id: forChatId }).catch(() => {});
   }, []);
 
   /** 读回一张对话:条目、tainted、绑定的卡/预设/用户名各就各位 */
   /** 读一张对话并切过去。返回读到的条目;读失败、或中途又切走了返回 null */
   const loadChat = useCallback(
-    async (id: string): Promise<ChatEntry[] | null> => {
+    async (id: string, restoring = false): Promise<ChatEntry[] | null> => {
       const seq = ++chatSeq.current;
       setChatLoading(true);
       // 收尾只认最后一次:中途切走了就把关灯的活儿留给接班的那次,
@@ -1231,7 +1229,11 @@ export default function DebugApp() {
       setChatId(detail.id);
       // 孤儿对话(card_id 为空)不记书签:它还不属于任何卡,等下面的收养 PATCH
       // 落库之后,下次再打开就带着 card_id 进来了
-      if (detail.card_id) rememberLastChat(detail.card_id, detail.id);
+      if (detail.card_id) {
+        // 自动恢复只记本机角色，避免每次打开标题页都更新服务器上的角色卡。
+        if (restoring) rememberPlayedCard(detail.card_id);
+        else rememberLastChat(detail.card_id, detail.id);
+      }
       setChats((prev) =>
         prev.map((c) =>
           c.id === detail.id ? { ...detail, message_count: detail.messages.length } : c,
@@ -1356,7 +1358,7 @@ export default function DebugApp() {
    * fresh = 不接旧对话,直接开一段新的(视觉小说标题画面的「新的故事」)
    */
   const selectCard = useCallback(
-    async (row: StoredCard, opts?: { fresh?: boolean }) => {
+    async (row: StoredCard, opts?: { fresh?: boolean; resume?: ChatSummary[] }) => {
       const seq = ++cardSeq.current;
       const parsed = cardFromStored(row);
       setCard(parsed);
@@ -1384,7 +1386,7 @@ export default function DebugApp() {
         return null;
       });
       if (row.has_avatar) {
-        const dataUrl = await debugApi.getCardAvatar(row.id);
+        const dataUrl = await debugApi.getCardAvatar(row.id).catch(() => null);
         // 头像缓存按 id 存,谁先到都对;但编辑区的大图只认最后一次选择
         if (dataUrl) {
           setCardAvatars((prev) => {
@@ -1397,19 +1399,16 @@ export default function DebugApp() {
         }
       }
       // 这张卡上次打开的那条对话,没有就开一张新的 —— 贴酒馆「每个角色有自己的对话」
-      const list = await debugApi.listChats(row.id);
+      const list = opts?.resume ?? await debugApi.listChats(row.id);
       if (seq !== cardSeq.current) return; // 中途又选了别的卡,这次作废
       setChats(list);
       refreshTree(row.id);
       // 书签可能悬空:那条对话被删了,或者被挪去了别的卡。list 里找不着就回退到
       // 最近更新的一条 —— 也就是没有书签之前的老行为
-      const bookmarked = row.last_chat_id
-        ? list.find((c) => c.id === row.last_chat_id)
-        : undefined;
-      const target = bookmarked ?? list[0];
+      const target = bookmarkedChat(list, row.last_chat_id);
       if (target && !opts?.fresh) {
-        await loadChat(target.id);
-      } else {
+        await loadChat(target.id, opts?.resume !== undefined);
+      } else if (!opts?.resume) {
         await newChat({ cardId: row.id, card: parsed });
       }
     },
@@ -1557,9 +1556,9 @@ export default function DebugApp() {
     bootedRef.current = true;
 
     refreshConnections();
-    refreshPersonas();
+    const personaReady = refreshPersonas();
     // 立绘 / 外语 / 玩家台词 / Jev 的插件配置由 usePluginConfig 自己开机读
-    debugApi
+    const personaBindingsReady = debugApi
       .getSetting(PERSONA_BINDING_KEY)
       .then((v) => {
         if (v !== null) setPersonaBindings(normalizeBindings(v));
@@ -1567,7 +1566,7 @@ export default function DebugApp() {
       .catch((e: unknown) =>
         notify('error', `人设绑定读取失败: ${e instanceof Error ? e.message : String(e)}`),
       );
-    debugApi
+    const presetBindingsReady = debugApi
       .getSetting(PRESET_BINDING_KEY)
       .then((v) => {
         if (v !== null) setPresetBindings(normalizePresetBindings(v));
@@ -1592,9 +1591,7 @@ export default function DebugApp() {
       .health()
       .then((h) => setVersion(h.version))
       .catch(() => setVersion(''));
-    // 开局恢复上次用的预设,但**不**自动选角色卡 —— 每次进来停在开始界面,
-    // 由用户挑角色。预设是全局配置(酒馆也是关掉再开还是那套),角色卡是
-    // 「这次想聊谁」,不该替人决定。
+    // 调试台保持手动选卡。游戏启动先恢复预设和绑定，再选择有存档的角色。
     // deps 必须为空:selectPreset 进 deps 会在读对话恢复预设时身份变化 →
     // 开机重跑 → 又选回上次那个 → 振荡
     void (async () => {
@@ -1609,7 +1606,22 @@ export default function DebugApp() {
         notify('error', `预设列表拉取失败: ${e instanceof Error ? e.message : String(e)}`);
       }
       try {
-        setSavedCards(await debugApi.listCards());
+        const cards = await debugApi.listCards();
+        setSavedCards(cards);
+        if (splash === 'loading' && cards.length > 0) {
+          try {
+            const [chats] = await Promise.all([
+              debugApi.listChats(null), personaReady, personaBindingsReady, presetBindingsReady,
+            ]);
+            const card = findResumeCard(cards, chats, lastPlayedCard());
+            if (card && cardSeq.current === 0) {
+              // 复用本次查询的列表，沿用选角时的分支书签；恢复过程绝不创建对话。
+              await selectCard(card, { resume: chats.filter((c) => c.card_id === card.id) });
+            }
+          } catch (e) {
+            notify('error', `存档恢复失败: ${e instanceof Error ? e.message : String(e)}`);
+          }
+        }
       } catch (e) {
         notify('error', `角色卡列表拉取失败: ${e instanceof Error ? e.message : String(e)}`);
       } finally {
@@ -2385,7 +2397,7 @@ export default function DebugApp() {
       .catch((e: unknown) => notify('error', `保存失败: ${e instanceof Error ? e.message : String(e)}`))
       .finally(refreshConnections);
   };
-  const API_TYPE_LABEL: Record<string, string> = { openai_compatible: 'OpenAI 兼容', anthropic: 'Anthropic', gemini: 'Gemini', mock: 'Mock' };
+  const API_TYPE_LABEL: Record<string, string> = { openai_compatible: 'OpenAI 兼容', anthropic: 'Anthropic', gemini: 'Gemini', dsh: 'DSH', mock: 'Mock' };
   const modelQuick: ModelQuick = {
     connections: connections.map((c) => ({
       id: c.id,
@@ -2398,6 +2410,7 @@ export default function DebugApp() {
     model: activeModel,
     thinking: activeConnection?.thinking ?? null,
     mock: activeConnection?.api_type === 'mock',
+    dsh: activeConnection?.api_type === 'dsh',
     stream: useStreaming,
     refreshing: modelsRefreshing,
     refreshedAt: activeConnection?.cached_models_at ?? null,
@@ -3252,7 +3265,8 @@ export default function DebugApp() {
     const onMove = (ev: PointerEvent) => {
       // 左栏往右拖变宽,右栏往左拖变宽
       const delta = side === 'left' ? ev.clientX - startX : startX - ev.clientX;
-      latest = clampPanel(startW + delta);
+      const other = side === 'left' ? rightW : leftW;
+      latest = clampPanel(Math.min(startW + delta, panelBudget() - other));
       (side === 'left' ? setLeftW : setRightW)(latest);
     };
     const onUp = () => {
@@ -4233,6 +4247,7 @@ export default function DebugApp() {
             {/* 选项只有当前连接上次从 API 拉到并存库的 cached_models;空列表时点 ⟳ 现拉一次 */}
             <select
               className="select topbar-model-select"
+              disabled={activeConnection?.api_type === 'dsh'}
               value={modelInList ? activeModel : ''}
               title="当前连接用的模型 —— 和 API 设置里的模型名是同一个值,改哪边都同步"
               onChange={(e) => pickModel(e.target.value)}
@@ -4252,7 +4267,7 @@ export default function DebugApp() {
             </select>
             <button
               className={`btn small${modelsRefreshing ? ' busy' : ''}`}
-              disabled={!connectionId || modelsRefreshing}
+              disabled={!connectionId || modelsRefreshing || activeConnection?.api_type === 'dsh'}
               title={
                 activeConnection?.cached_models_at
                   ? `重新拉取模型列表(上次 ${new Date(activeConnection.cached_models_at).toLocaleString()})`

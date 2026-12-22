@@ -25,7 +25,7 @@ import type {
 } from '../lib/api';
 import type { TagHit, VNLine } from '../vn/script';
 import { isNpcHit, isRecognized, type EmotionContext } from './emotionMatch';
-import { isJaLang, speechText } from './lang';
+import { isEnLang, isJaLang, speechText } from './lang';
 import type { VoiceVersion } from './cartridges';
 import { PLUGIN } from './registry';
 import { voiceVersion } from './voiceExtensions';
@@ -89,7 +89,7 @@ export function groupVoices<T extends { connection_id: string }>(
   return [...known, ...(lost.length ? [{ id: '', name: '找不到语音服务', voices: lost }] : [])].filter((g) => g.voices.length);
 }
 
-const API_TYPE_NAMES: Record<string, string> = { gpt_sovits: 'GPT-SoVITS', indextts: 'IndexTTS', fish: 'Fish Audio', minimax: 'MiniMax', openai: '中转站' };
+const API_TYPE_NAMES: Record<string, string> = { gpt_sovits: 'GPT-SoVITS', indextts: 'IndexTTS', fish: 'Fish Audio', breeze: 'Breeze Blue', minimax: 'MiniMax', openai: '中转站' };
 
 /** 组标题:连接名 + 类型;名字里已经写了类型就不重复 */
 export function groupTitle(name: string, apiType?: string): string {
@@ -301,6 +301,7 @@ export function voiceSkipReason(
   if (o.streamingLast) return '还在写,写完再念';
   if (o.jevPending) return 'Decision 模型还在判这句,判完再念';
   if (speechText(ln, profile.text_lang) === null) {
+    if (isEnLang(profile.text_lang)) return '缺英语,没念';
     return isJaLang(profile.text_lang) ? '缺日语,没念' : '只有日语,中文声音不念';
   }
   if (o.pendingTag) return '立绘标签还在等模型认表情,认完再念';
@@ -494,6 +495,10 @@ export const VOICE_LANGS: Record<TtsApiType, { value: string; name: string }[]> 
     { value: 'ja', name: '日语' },
     { value: 'en', name: '英语' },
   ],
+  breeze: [
+    { value: 'zh', name: '中文' },
+    { value: 'ja', name: '日语' },
+  ],
   minimax: [
     { value: 'zh', name: '中文' },
     { value: 'ja', name: '日语' },
@@ -550,7 +555,7 @@ export function draftSummary(d: VoiceDraft, engine: TtsApiType): string {
 
 // ---- 试听例句(试音台、情绪表里的 ▶) ----
 
-export type SampleLang = 'zh' | 'ja';
+export type SampleLang = 'zh' | 'ja' | 'en';
 
 /** 常用试听句:中文、日文各一套,同一个下标是同一句话 */
 export const VOICE_SAMPLES: Record<SampleLang, { name: string; text: string }[]> = {
@@ -564,6 +569,14 @@ export const VOICE_SAMPLES: Record<SampleLang, { name: string; text: string }[]>
       name: '长句',
       text: '其实我一直想告诉你，那天在车站分开之后，我每天都会想起你说过的话。虽然不知道你还记不记得，但对我来说，那是很重要的约定。',
     },
+  ],
+  en: [
+    { name: '日常', text: 'Welcome home. How was your day?' },
+    { name: '开心', text: 'You did it! I knew you could!' },
+    { name: '难过', text: "I will be fine. Please do not worry about me." },
+    { name: '惊讶', text: 'Really? When did you get back?' },
+    { name: '生气', text: 'Are you even listening to me?' },
+    { name: '长句', text: 'I wanted to tell you something. Ever since we parted at the station, I have thought about your words every day.' },
   ],
   ja: [
     { name: '日常', text: 'おかえりなさい。今日はどうだった？ずっと待ってたんだよ。' },
@@ -584,7 +597,7 @@ export const DEFAULT_VOICE_SAMPLE = VOICE_SAMPLES.zh[0].text;
  * 声音念的语言 → 用哪套例句:日语(ja / all_ja,和念台词时同一个判断 isJaLang)用日文的,
  * 其他(中文、自动……)用中文的
  */
-export const sampleLangOf = (textLang: string): SampleLang => (isJaLang(textLang) ? 'ja' : 'zh');
+export const sampleLangOf = (textLang: string): SampleLang => (isEnLang(textLang) ? 'en' : isJaLang(textLang) ? 'ja' : 'zh');
 
 /**
  * 文本是内置例句的话,换成同一句的另一种语言;自己写的句子原样返回。

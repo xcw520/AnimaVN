@@ -239,6 +239,7 @@ class VoicePlayer {
   async playBuffer(audio: ArrayBuffer) {
     const ctx = audioBus.context;
     if (!ctx) throw new Error('浏览器还没允许出声,先点一下页面再试');
+    if (!audioBus.mayWake(ctx)) return;
     if (ctx.state !== 'running') await ctx.resume();
     const buffer = await ctx.decodeAudioData(audio.slice(0));
     this.wanted = null;
