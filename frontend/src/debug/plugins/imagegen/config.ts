@@ -133,6 +133,13 @@ export interface ImageStyle {
 /** 内置画风。速写漫画是用户 10-09 挑的那张(加 spot color,发色单独上色,认得出是谁);
  *  10-12 用户看了 36 位画师的原图挑了几位,一张图一位画师比过以后定了两套(第 4 版,之前加的十几套都去掉了) */
 export const BUILTIN_STYLES: readonly ImageStyle[] = [
+  {
+    id: 'huaying_cg',
+    name: '花影水弦 · 柔光CG',
+    tags: "1.5::game cg,arknights: endfield::,2::girls' frontline 2: exilium,official art::,1.5::blender (medium),detailed skin,photorealistic,game screenshot,photo (medium)::,-2::realistic::,-5::outline::,1::cel shading::, 1::year 2025, ::, -1:: multiple views::, amazing quality,very aesthetic, absurdres, masterpiece, amazing,best quality, 0.8::slightly blurred::, soft lighting, 0.9::tyndall effect::, 0.8::mysterious atmosphere::, 0.9::pink-white lighting::, 0.8::light blue lighting::, oil painting, 0.9::impressionist::, 0.9::artistic::, 0.9::classical beauty::, 0.8::slightly blurred::, nsfw, explicit, amazing quality, very aesthetic, absurdres,2::nsfw::",
+    negative: '',
+    artists: '{betabeet},1.3::ame (uten cancel),ryuuforkaf::, 1.3::rella, konya karasue, sushispin::,0.25::artist:akifn,artist:alpha_(alpha91)::, 1.25::yoneyama mai::, 0.3::letdie1414 ::,1.15::dishwasher1910, rolua,aoi tiduru::,1.15::takayanagi katsuya,[wool bl]::',
+  },
   { id: 'fuzi_rella', name: 'fuzichoco + rella', tags: 'anime coloring', negative: '', artists: 'artist:fuzichoco, artist:rella' },
   {
     id: 'yd_hiten',
@@ -151,9 +158,9 @@ export const BUILTIN_STYLES: readonly ImageStyle[] = [
   { id: 'anime', name: '彩色动画', tags: 'flat color, cel shading, anime coloring', negative: '', artists: '' },
   { id: 'plain', name: '不加画风', tags: '', negative: '', artists: '' },
 ];
-const STYLES_VERSION = 4;
+const STYLES_VERSION = 5;
 /** 每一版新加的内置画风:库里存的版本比它旧就补在后面 */
-const ADDED_IN: Record<number, readonly string[]> = { 4: ['fuzi_rella', 'yd_hiten'] };
+const ADDED_IN: Record<number, readonly string[]> = { 4: ['fuzi_rella', 'yd_hiten'], 5: ['huaying_cg'] };
 /** 第 4 版去掉的(第 2、3 版加的,用户看过说不要):库里存的版本比 4 旧就删掉 */
 const REMOVED_IN_4 = [
   'galgame', 'soft', 'painterly', 'watercolor', 'retro',
@@ -163,7 +170,7 @@ const REMOVED_IN_4 = [
 const OLD_BUILTINS: Record<string, Omit<ImageStyle, 'id'>> = {
   anime: { name: '动画截图 · 干净平涂', tags: 'anime screencap, anime coloring, cel shading, detailed background', negative: '3d, realistic', artists: 'artist:mignon' },
 };
-export const DEFAULT_STYLE_ID = 'fuzi_rella';
+export const DEFAULT_STYLE_ID = 'huaying_cg';
 
 /** 提示词写法(11-15 用户:「用精简的吧 允许玩家在设置里设置」):
  *  full = 指导模型每张写的长相和一句构图都带上(以前一直这样);
@@ -243,12 +250,12 @@ export const DEFAULT_PLAYER: PlayerLook = {
 };
 
 export const DEFAULT_IMAGEGEN_CONFIG: ImageGenConfig = {
-  model: MODELS[0].id,
+  model: 'nai-diffusion-5-full',
   size: 'screen',
   res: 'wide',
   custom: { w: 1344, h: 768 },
-  steps: 23,
-  scale: 7,
+  steps: 28,
+  scale: 5.8,
   sampler: 'k_euler_ancestral',
   scheduler: '',
   loras: [],
@@ -258,7 +265,7 @@ export const DEFAULT_IMAGEGEN_CONFIG: ImageGenConfig = {
   variety: false,
   quality: 'standard',
   ucPreset: 'light',
-  uc: '',
+  uc: 'blurry, lowres, error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, logo, dated, signature, gigantic breasts, extra digit, fewer digits, cropped, artistic error, dithering, halftone, screentone, too many watermarks, negative space, blank page, dairi, kanon (kurogane knights), 0.5::kou hiyoyo::, tsuda nanafushi, tukiwani, mizuki hitoshi, gaoo (frpjx283), neocoill, awa, onija tarou, yagisaka seto, miuku (marine sapphire), hayashiya zankurou, nameo (judgemasterkou), maru (marg0613), -0.5::ningen mame::, 1.5::anatomical nonsense::, mismatched pupils, glowing eyes, {{{{bad anatomy}}}}, bad perspective, {{{{bad proportions}}}}, {{{{{long neck}}}}}, {{{poorly drawn face}}}, {{{{bad hands}}}}, {{{{bad feet}}}}, {{{extra limbs}}}, {{{missing limbs}}}, {{{{{more than 2 legs}}}}}, sketch, lineart, 0.4::flat color::, 2::multiple views, upscaled, watermark, copyright notice::, speech bubble, ai-generated, ugly, text, {{{adult}}}, colorful, high contrast, overexposure, x-ray, text',
   holdLines: DEFAULT_HOLD_LINES,
   place: 'above',
   stylesVersion: STYLES_VERSION,

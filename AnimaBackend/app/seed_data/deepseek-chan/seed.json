@@ -1,14 +1,35 @@
 {
   "order": 1,
   "sprite_pack": {
-    "name": "DeepSeek娘 · 女仆 v2",
-    "description": "AnimaVN 自带角色 DeepSeek娘的女仆装立绘"
+    "name": "DeepSeek娘 · 蓝鲸女仆（Anima精绘）",
+    "description": "Anima 0.70 全图重绘透明立绘 14 表情差分"
   },
   "card_prefs": {
-    "plugin.lang": { "lang": "ja" }
+    "plugin.lang": {
+      "lang": "zh"
+    },
+    "plugin.imagegen": {
+      "nameTag": "deepseek",
+      "look": "girl, very long hair, wavy hair, curly hair, blue hair, gradient hair, blue and cyan gradient hair, bangs, ahoge, blue eyes, floppy dark blue whale fin ears, small blue ribbons on ears, dark blue whale tail",
+      "outfit": "maid outfit, white frilled maid headdress, dark blue and white maid dress, black neck ribbon with blue gem brooch, white frilled bodice, cold-shoulder sleeves, long dark blue sleeves with white cuffs, double-breasted corset waist, white frilled apron with small blue whale emblem, layered dark blue skirt with gold embroidery and ribbons, white ruffled underskirt, white stockings, dark blue mary janes",
+      "negative": "",
+      "gender": "female",
+      "sfwOnly": false,
+      "ref": {
+        "kind": "sprite",
+        "id": null,
+        "sha": null,
+        "style": false,
+        "strength": 1
+      }
+    }
   },
   "scene_packs": {
-    "bg": ["modern-daily"],
-    "bgm": ["music-a"]
+    "bg": [
+      "modern-daily"
+    ],
+    "bgm": [
+      "music-a"
+    ]
   }
 }

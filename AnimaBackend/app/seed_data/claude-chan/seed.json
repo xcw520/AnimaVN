@@ -1,14 +1,35 @@
 {
   "order": 2,
   "sprite_pack": {
-    "name": "Claude娘 · 礼裙",
-    "description": "AnimaVN 自带角色 Claude娘的礼裙立绘（同人形象原作 ZipZipPipe）"
+    "name": "Claude娘 · 礼裙（Anima精绘）",
+    "description": "Anima 0.70 全图重绘透明立绘 13 表情差分"
   },
   "card_prefs": {
-    "plugin.lang": { "lang": "ja" }
+    "plugin.lang": {
+      "lang": "zh"
+    },
+    "plugin.imagegen": {
+      "nameTag": "claude",
+      "look": "girl, mature female, slender, very long hair, wavy hair, orange hair, ginger hair, bangs, sidelocks, amber eyes, orange daisy flower hair ornament, black ribbon hair ornament with gold tassels, gold tassel earrings",
+      "outfit": "victorian dress, cream white long dress, ruffled high collar, black neck ribbon with orange flower brooch, white capelet with orange flower print, puffed long sleeves, ruffled cuffs, black corset belt with gold buckle, cream black and orange layered skirt, gold floral embroidery, orange sashes, black ribbons with orange flowers and gold tassels, dark brown ankle-strap high heels with orange flowers",
+      "negative": "",
+      "gender": "female",
+      "sfwOnly": false,
+      "ref": {
+        "kind": "sprite",
+        "id": null,
+        "sha": null,
+        "style": false,
+        "strength": 1
+      }
+    }
   },
   "scene_packs": {
-    "bg": ["modern-daily"],
-    "bgm": ["music-b"]
+    "bg": [
+      "modern-daily"
+    ],
+    "bgm": [
+      "music-b"
+    ]
   }
 }

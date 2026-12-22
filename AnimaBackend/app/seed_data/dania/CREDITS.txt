@@ -1,8 +1,0 @@
-达妮娅（鸣潮）角色包
-
-人设：本地 F:\dsh-downloads\dania\达妮娅-角色提示词.md（由漂泊者整理）。
-立绘：本地 deskpet/dania 的 20 张表情（01-idle … 20-tetris）。
-头像：交付/dania-icon-original-384.png。
-场景包：AnimaVN 自带「校园」「现代日常」；音乐包：AnimaVN 自带 music-a / b / c（OtoLogic，CC BY 4.0）。
-
-Wuthering Waves 及相关角色版权归 Kuro Games 所有；本包为同人二开，不用于商业用途。

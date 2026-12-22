@@ -1,12 +1,27 @@
 {
   "order": 4,
   "sprite_pack": {
-    "name": "GPT娘 · 白龙长裙",
-    "description": "AnimaVN 自带角色 GPT娘的白龙长裙立绘（同人形象原作 ZipZipPipe）"
+    "name": "GPT娘 · 白龙长裙（Anima精绘）",
+    "description": "Anima 0.70 全图重绘透明立绘 15 表情差分"
   },
   "card_prefs": {
     "plugin.lang": {
-      "lang": "ja"
+      "lang": "zh"
+    },
+    "plugin.imagegen": {
+      "nameTag": "gpt",
+      "look": "1girl, dragon girl, adult, tall, slender, mature female, white hair, very long hair, wavy hair, curly hair, voluminous hair, ahoge, horns, dragon horns, curved horns, pointy ears, purple eyes, pale purple eyes, dragon wings, white wings, dragon tail, scales, tail",
+      "outfit": "white dress, chinese clothes, qipao, mandarin collar, sleeveless dress, long dress, side slit, detached sleeves, wide sleeves, frilled sleeves, white hair ribbon, hair ornament, knot, necklace, silver necklace, pendant, chest ornament, chain belt, tassel, white thigh strap, thigh strap, white high heels, high heels, ankle tassel",
+      "negative": "",
+      "gender": "female",
+      "sfwOnly": false,
+      "ref": {
+        "kind": "sprite",
+        "id": null,
+        "sha": null,
+        "style": false,
+        "strength": 1
+      }
     }
   },
   "scene_packs": {

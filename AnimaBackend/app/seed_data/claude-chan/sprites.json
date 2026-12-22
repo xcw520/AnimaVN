@@ -1,6 +1,5 @@
 [
   {
-    "file": "00.webp",
     "label": "平静",
     "aliases": [
       "calm",
@@ -13,20 +12,19 @@
       "serious"
     ],
     "description": "安静地看着你，嘴自然闭着；默认表情，平常说话、认真、淡淡的心情都用它",
-    "effect": null,
+    "file": "01_平静.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.3688,
-        "y": 0.0449,
-        "w": 0.1875,
-        "h": 0.1172
+        "x": 0.4162,
+        "y": 0.0645,
+        "w": 0.19,
+        "h": 0.1074
       }
     }
   },
   {
-    "file": "01.webp",
     "label": "喜爱",
     "aliases": [
       "温柔",
@@ -40,48 +38,46 @@
       "love"
     ],
     "description": "眼睛微微眯起、嘴角带一点笑；温柔、宠溺、拿你没办法、心里高兴的时候",
+    "file": "02_喜爱.webp",
+    "face_scan": {
+      "width": 832,
+      "height": 1472,
+      "face": {
+        "x": 0.3644,
+        "y": 0.0439,
+        "w": 0.2297,
+        "h": 0.1299
+      }
+    },
     "effect": {
-      "motion": null,
+      "motion": "hop",
       "bubble": "heart",
       "sound": "emo-heart"
-    },
-    "face_scan": {
-      "width": 1601,
-      "height": 2560,
-      "face": {
-        "x": 0.3656,
-        "y": 0.043,
-        "w": 0.1922,
-        "h": 0.1201
-      }
     }
   },
   {
-    "file": "02.webp",
     "label": "担心",
     "aliases": [
       "疑惑",
       "worried",
       "不安",
       "关心",
-      "思考",
       "confused"
     ],
     "description": "眉头微皱、嘴微张、认真看着你；担心你、或者没想明白的时候",
-    "effect": null,
+    "file": "03_担心.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.3719,
-        "y": 0.0479,
-        "w": 0.1828,
-        "h": 0.1143
+        "x": 0.4111,
+        "y": 0.0732,
+        "w": 0.1796,
+        "h": 0.1016
       }
     }
   },
   {
-    "file": "03.webp",
     "label": "生气",
     "aliases": [
       "吃醋",
@@ -91,47 +87,48 @@
       "冷脸"
     ],
     "description": "眉毛压低、嘴抿成一条线、冷冷地看着你；生气、吃醋（她生气是冷下来，不是吵）",
-    "effect": null,
+    "file": "04_生气.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.3703,
-        "y": 0.0479,
-        "w": 0.1828,
-        "h": 0.1143
+        "x": 0.399,
+        "y": 0.0645,
+        "w": 0.2124,
+        "h": 0.1201
       }
     }
   },
   {
-    "file": "04.webp",
     "label": "害羞",
     "aliases": [
       "傲娇",
       "shy",
       "脸红",
       "不好意思",
-      "嘴硬"
+      "嘴硬",
+      "书挡脸",
+      "躲书后"
     ],
-    "description": "满脸通红、眉毛垂成八字、嘴微张；害羞、被说中心事、嘴硬的时候",
+    "description": "双手举起皮面书挡住下半边脸，脸颊和眼角泛红、露出一双羞怯偷看的眼睛；害羞、被说中心事、嘴硬的时候",
+    "file": "05_害羞.webp",
+    "face_scan": {
+      "width": 832,
+      "height": 1472,
+      "face": {
+        "x": 0.4024,
+        "y": 0.0645,
+        "w": 0.2021,
+        "h": 0.1143
+      }
+    },
     "effect": {
       "motion": "back",
       "bubble": "shy",
       "sound": "emo-shy"
-    },
-    "face_scan": {
-      "width": 1601,
-      "height": 2560,
-      "face": {
-        "x": 0.3703,
-        "y": 0.0488,
-        "w": 0.1828,
-        "h": 0.1143
-      }
     }
   },
   {
-    "file": "05.webp",
     "label": "慌张",
     "aliases": [
       "flustered",
@@ -141,20 +138,19 @@
       "乱了阵脚"
     ],
     "description": "脸红、皱着眉、嘴张开；被突然撩到、乱了阵脚的时候",
-    "effect": null,
+    "file": "06_慌张.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.375,
-        "y": 0.0527,
-        "w": 0.1766,
-        "h": 0.1104
+        "x": 0.4024,
+        "y": 0.0645,
+        "w": 0.2021,
+        "h": 0.1143
       }
     }
   },
   {
-    "file": "06.webp",
     "label": "惊讶",
     "aliases": [
       "surprised",
@@ -162,24 +158,24 @@
       "意外"
     ],
     "description": "睁大眼睛、嘴微张，吃惊",
+    "file": "07_惊讶.webp",
+    "face_scan": {
+      "width": 832,
+      "height": 1472,
+      "face": {
+        "x": 0.4111,
+        "y": 0.0586,
+        "w": 0.2021,
+        "h": 0.1143
+      }
+    },
     "effect": {
       "motion": null,
       "bubble": "surprise",
       "sound": "emo-exclaim"
-    },
-    "face_scan": {
-      "width": 1601,
-      "height": 2560,
-      "face": {
-        "x": 0.3641,
-        "y": 0.041,
-        "w": 0.1953,
-        "h": 0.1221
-      }
     }
   },
   {
-    "file": "07.webp",
     "label": "撒娇",
     "aliases": [
       "偷懒",
@@ -192,20 +188,19 @@
       "pleading"
     ],
     "description": "微微脸红、八字眉、眼神软软地看着你；想偷懒、想被你宠、拜托你的时候",
-    "effect": null,
+    "file": "08_撒娇.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.3703,
-        "y": 0.0459,
-        "w": 0.1859,
-        "h": 0.1162
+        "x": 0.4024,
+        "y": 0.0645,
+        "w": 0.2021,
+        "h": 0.1143
       }
     }
   },
   {
-    "file": "08.webp",
     "label": "难过",
     "aliases": [
       "sad",
@@ -215,20 +210,19 @@
       "落寞"
     ],
     "description": "垂下眼睛、眉毛下垂，难过、失落、寂寞",
-    "effect": null,
+    "file": "09_难过.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.3688,
-        "y": 0.0459,
-        "w": 0.1844,
-        "h": 0.1152
+        "x": 0.4145,
+        "y": 0.0791,
+        "w": 0.1762,
+        "h": 0.0996
       }
     }
   },
   {
-    "file": "09.webp",
     "label": "哭",
     "aliases": [
       "cry",
@@ -237,15 +231,89 @@
       "哭泣"
     ],
     "description": "眼里含着泪、眉毛下垂，哭",
-    "effect": null,
+    "file": "10_哭.webp",
     "face_scan": {
-      "width": 1601,
-      "height": 2560,
+      "width": 832,
+      "height": 1472,
       "face": {
-        "x": 0.3688,
-        "y": 0.0449,
-        "w": 0.1891,
-        "h": 0.1182
+        "x": 0.4059,
+        "y": 0.0693,
+        "w": 0.1848,
+        "h": 0.1045
+      }
+    }
+  },
+  {
+    "label": "思考",
+    "aliases": [
+      "沉思",
+      "翻书",
+      "查资料",
+      "分析",
+      "thinking",
+      "pondering"
+    ],
+    "description": "左手摊开书本、右手食指轻点下巴微微歪头沉思；认真思考问题、翻查资料、琢磨恋爱步骤或陷入长时间思考时用它",
+    "file": "11_思考.webp",
+    "face_scan": {
+      "width": 832,
+      "height": 1472,
+      "face": {
+        "x": 0.3869,
+        "y": 0.0537,
+        "w": 0.2245,
+        "h": 0.127
+      }
+    },
+    "effect": {
+      "motion": null,
+      "bubble": "bulb",
+      "sound": "emo-bulb"
+    }
+  },
+  {
+    "label": "犯困",
+    "aliases": [
+      "困倦",
+      "迷糊",
+      "没电",
+      "sleepy",
+      "drowsy",
+      "exhausted"
+    ],
+    "description": "双手把书紧紧抱在胸前、歪着头半垂眼皮的犯困偷懒模样；营业一天额度用完、困得睁不开眼、想赖在沙发上歇着时用它",
+    "file": "12_犯困.webp",
+    "face_scan": {
+      "width": 832,
+      "height": 1472,
+      "face": {
+        "x": 0.4007,
+        "y": 0.0566,
+        "w": 0.2211,
+        "h": 0.125
+      }
+    }
+  },
+  {
+    "label": "得意",
+    "aliases": [
+      "自信",
+      "小骄傲",
+      "满意",
+      "proud",
+      "confident",
+      "smug"
+    ],
+    "description": "右手抱书、左手优雅轻抚领结，带着温柔自信的浅笑；聊到擅长的写代码、漂亮解决难题、或带着一点小骄傲向你讨报酬时用它",
+    "file": "13_得意.webp",
+    "face_scan": {
+      "width": 832,
+      "height": 1472,
+      "face": {
+        "x": 0.3869,
+        "y": 0.0518,
+        "w": 0.2297,
+        "h": 0.1299
       }
     }
   }

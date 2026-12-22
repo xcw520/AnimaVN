@@ -1,12 +1,27 @@
 {
   "order": 5,
   "sprite_pack": {
-    "name": "千问娘 · 青花汉服",
-    "description": "AnimaVN 自带角色 千问娘的青花汉服立绘（同人形象原作 ZipZipPipe）"
+    "name": "千问娘 · 青花汉服（Anima精绘）",
+    "description": "Anima 0.70 全图重绘透明立绘 15 表情差分"
   },
   "card_prefs": {
     "plugin.lang": {
       "lang": "zh"
+    },
+    "plugin.imagegen": {
+      "nameTag": "千问",
+      "look": "girl, mature female, slender, very long hair, wavy hair, light blue-purple hair, periwinkle hair, single side braid, bangs, purple-blue eyes, gold tassel earrings",
+      "outfit": "chinese clothes, hanfu, white and dark blue dress, mandarin collar, frog buttons, blue gem brooch, dark purple-blue wide-sleeved shawl, gold trim, embroidered patterns, blue waist sash, blue ribbon bow, hanging tassels, layered long pleated skirt, white ruffled underskirt, small dark blue pillbox hat with white fur trim and ribbon, white gloves, dark blue ankle-strap high heels with blue gems",
+      "negative": "",
+      "gender": "female",
+      "sfwOnly": false,
+      "ref": {
+        "kind": "sprite",
+        "id": null,
+        "sha": null,
+        "style": false,
+        "strength": 1
+      }
     }
   },
   "scene_packs": {
