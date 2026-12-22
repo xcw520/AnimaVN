@@ -380,9 +380,10 @@ function quality(v: unknown): QualityPreset {
   return v === false ? 'none' : 'standard';
 }
 /** 反向:以前存的是一整串(默认是 V5 的 Light 原文)。是那串 → Light 预设;自己改过的 → 不用预设、原样留着 */
-function ucOf(raw: Record<string, unknown>): { ucPreset: UcPreset; uc: string } {
-  if (isUcPreset(raw.ucPreset)) return { ucPreset: raw.ucPreset, uc: str(raw.uc, '') };
-  if (raw.uc === undefined || raw.uc === UC_LIGHT) return { ucPreset: 'light', uc: '' };
+function ucOf(raw: Record<string, unknown>, d: ImageGenConfig): { ucPreset: UcPreset; uc: string } {
+  if (isUcPreset(raw.ucPreset)) return { ucPreset: raw.ucPreset, uc: str(raw.uc, d.uc) };
+  if (raw.uc === undefined) return { ucPreset: d.ucPreset, uc: d.uc };
+  if (raw.uc === UC_LIGHT) return { ucPreset: 'light', uc: '' };
   return { ucPreset: 'none', uc: str(raw.uc, '') };
 }
 
@@ -419,7 +420,7 @@ export function normalizeImageGenConfig(raw: unknown): ImageGenConfig {
     rescale: Math.round(num(raw.rescale, d.rescale, 0, 1) * 100) / 100,
     variety: bool(raw.variety, d.variety),
     quality: quality(raw.quality),
-    ...ucOf(raw),
+    ...ucOf(raw, d),
     holdLines: Math.round(num(raw.holdLines, d.holdLines, 1, 20)),
     place: raw.place === 'screen' ? 'screen' : 'above',
     stylesVersion: STYLES_VERSION,
