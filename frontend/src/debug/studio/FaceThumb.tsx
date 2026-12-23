@@ -41,7 +41,8 @@ export function FaceThumb({
         src={url}
         alt=""
         draggable={false}
-        loading="lazy"
+        // 不用 loading="lazy":嵌在 dsh-dania 的弹窗 iframe 里时浏览器一直判不出「可见」,
+        // 缩略图永远不发请求、格子只剩底色。小图(几 KB)直接加载
         className={crop ? 'cropped' : 'top'}
         style={crop ? { width: `${crop.width}%`, left: `${crop.left}%`, top: `${crop.top}%` } : undefined}
       />
